@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ColorBit Stats</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --surface: #111318;
+    --surface2: #181c24;
+    --border: #232836;
+    --accent: #00e5ff;
+    --accent2: #ff6b35;
+    --gold: #ffd700;
+    --green: #00ff88;
+    --red: #ff4466;
+    --text: #e0e6f0;
+    --muted: #6b7a99;
+    --ali: #ff6a00;
+    --dhs: #00b4ff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Syne', sans-serif; min-height: 100vh; overflow-x: hidden; }
+  body::before { content:''; position:fixed; top:-200px; left:-200px; width:600px; height:600px; background:radial-gradient(circle,rgba(0,229,255,0.05) 0%,transparent 70%); pointer-events:none; z-index:0; }
+  header { padding:28px 32px 0; position:relative; z-index:1; }
+  header h1 { font-family:'Syne',sans-serif; font-weight:800; font-size:clamp(20px,4vw,36px); letter-spacing:-1px; color:#fff; }
+  header h1 .dhs { color:var(--dhs); }
+  header h1 .ali { color:var(--ali); }
+  header h1 .vs  { color:var(--muted); font-size:0.7em; margin:0 8px; }
+  header p { font-family:'Space Mono',monospace; font-size:10px; color:var(--muted); margin-top:4px; letter-spacing:1px; text-transform:uppercase; }
+  .controls { display:flex; flex-wrap:wrap; gap:10px; padding:20px 32px 12px; position:relative; z-index:1; align-items:flex-end; }
+  .filter-group { display:flex; flex-direction:column; gap:4px; }
+  .filter-group label { font-family:'Space Mono',monospace; font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; }
+  select, input[type="range"], input[type="text"] { background:var(--surface2); border:1px solid var(--border); color:var(--text); padding:7px 12px; font-family:'Space Mono',monospace; font-size:12px; border-radius:4px; outline:none; transition:border-color 0.2s; min-width:130px; }
+  select:focus, input[type="text"]:focus { border-color:var(--accent); }
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    flex: 1;
+    width: 100%;
+    min-width: 80px;
+    height: 4px;
+    background: var(--border);
+    border: none;
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+    padding: 0;
+    margin: 10px 0 6px;
+    position: relative;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px rgba(0,229,255,0.6);
+    cursor: pointer;
+    transition: box-shadow 0.2s, transform 0.15s;
+  }
+  input[type="range"]::-webkit-slider-thumb:hover {
+    box-shadow: 0 0 14px rgba(0,229,255,0.9);
+    transform: scale(1.2);
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px rgba(0,229,255,0.6);
+    cursor: pointer;
+    border: none;
+    transition: box-shadow 0.2s;
+  }
+  input[type="range"]::-moz-range-track {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+  }
+  .range-val { font-family:'Space Mono',monospace; font-size:11px; color:var(--accent); min-width:44px; text-align:left; align-self:center; padding-bottom:0; }
+  .filter-row { display:flex; align-items:center; gap:6px; width:100%; }
+  .btn { padding:8px 16px; border-radius:4px; border:none; font-family:'Space Mono',monospace; font-size:11px; text-transform:uppercase; letter-spacing:1px; cursor:pointer; transition:all 0.15s; height:34px; align-self:flex-end; }
+  .btn-value { background:rgba(0,255,136,0.1); border:1px solid var(--green); color:var(--green); }
+  .btn-value.active { background:rgba(0,255,136,0.25); }
+  .btn-value:hover { background:rgba(0,255,136,0.2); }
+  .btn-outline { background:transparent; border:1px solid var(--border); color:var(--muted); }
+  .btn-outline:hover { border-color:var(--accent); color:var(--accent); }
+  .store-toggle { display:flex; gap:0; align-self:flex-end; border-radius:4px; overflow:hidden; border:1px solid var(--border); }
+  .store-btn { padding:7px 14px; font-family:'Space Mono',monospace; font-size:11px; cursor:pointer; border:none; background:var(--surface2); color:var(--muted); transition:all 0.15s; text-transform:uppercase; letter-spacing:0.5px; }
+  .store-btn:hover { color:#fff; }
+  .store-btn.active-all { background:var(--surface); color:#fff; }
+  .store-btn.active-dhs { background:rgba(0,180,255,0.2); color:var(--dhs); }
+  .store-btn.active-ali { background:rgba(255,106,0,0.2); color:var(--ali); }
+  .stats-bar { display:flex; flex-wrap:wrap; gap:16px; padding:0 32px 14px; font-family:'Space Mono',monospace; font-size:11px; color:var(--muted); }
+  .stats-bar span { color:var(--accent); font-weight:700; }
+  .table-wrap { padding:0 32px 32px; overflow-x:auto; position:relative; z-index:1; }
+  table { width:100%; border-collapse:collapse; min-width:1000px; }
+  thead tr { background:var(--surface2); border-bottom:2px solid var(--accent); }
+  th { padding:9px 12px; font-family:'Space Mono',monospace; font-size:10px; text-transform:uppercase; letter-spacing:1px; color:var(--muted); text-align:left; cursor:pointer; user-select:none; white-space:nowrap; transition:color 0.15s; }
+  th:hover { color:var(--accent); }
+  th.sorted { color:var(--accent); }
+  th .sa { margin-left:3px; font-size:9px; }
+  tbody tr { border-bottom:1px solid var(--border); transition:background 0.12s; }
+  tbody tr:hover { background:var(--surface); }
+  tbody tr.value-pick { background:rgba(0,255,136,0.04); }
+  tbody tr.value-pick:hover { background:rgba(0,255,136,0.09); }
+  td { padding:8px 12px; font-size:13px; }
+  td.mono { font-family:'Space Mono',monospace; font-size:12px; }
+  .gpu-name { font-weight:600; font-size:12px; color:#fff; max-width:250px; }
+  .badge { display:inline-block; padding:2px 8px; border-radius:20px; font-family:'Space Mono',monospace; font-size:10px; font-weight:700; white-space:nowrap; }
+  .badge-amd    { background:rgba(255,107,53,0.18); color:var(--accent2); border:1px solid rgba(255,107,53,0.3); }
+  .badge-nvidia { background:rgba(0,229,255,0.12);  color:var(--accent);  border:1px solid rgba(0,229,255,0.25); }
+  .store-badge { display:inline-block; padding:2px 8px; border-radius:4px; font-family:'Space Mono',monospace; font-size:10px; font-weight:700; white-space:nowrap; }
+  .store-dhs { background:rgba(0,180,255,0.15); color:var(--dhs); border:1px solid rgba(0,180,255,0.3); }
+  .store-ali { background:rgba(255,106,0,0.15);  color:var(--ali); border:1px solid rgba(255,106,0,0.3); }
+  .bar-wrap { display:flex; align-items:center; gap:8px; }
+  .bar-bg { flex:1; height:6px; background:var(--border); border-radius:3px; overflow:hidden; min-width:50px; }
+  .bar-fill { height:100%; border-radius:3px; }
+  .bar-mh { background:linear-gradient(90deg,var(--accent),#0099bb); }
+  .bar-w  { background:linear-gradient(90deg,#ff9900,#ff4466); }
+  .val-green { color:var(--green); font-weight:700; }
+  .val-gold  { color:var(--gold);  font-weight:700; }
+  .val-red   { color:var(--red); }
+  .val-normal{ color:var(--text); }
+  .efficiency-pill { display:inline-block; padding:3px 9px; border-radius:4px; font-family:'Space Mono',monospace; font-size:11px; font-weight:700; }
+  .eff-s { background:rgba(0,255,136,0.2);  color:var(--green);   border:1px solid rgba(0,255,136,0.4); }
+  .eff-a { background:rgba(0,229,255,0.15); color:var(--accent);  border:1px solid rgba(0,229,255,0.3); }
+  .eff-b { background:rgba(255,215,0,0.12); color:var(--gold);    border:1px solid rgba(255,215,0,0.3); }
+  .eff-c { background:rgba(255,107,53,0.12);color:var(--accent2); border:1px solid rgba(255,107,53,0.25); }
+  .eff-d { background:rgba(255,68,102,0.1); color:var(--red);     border:1px solid rgba(255,68,102,0.2); }
+  .legend { display:flex; flex-wrap:wrap; gap:12px; padding:0 32px 24px; font-family:'Space Mono',monospace; font-size:10px; color:var(--muted); }
+  .legend-item { display:flex; align-items:center; gap:5px; }
+  @media (max-width: 768px) {
+    header, .controls, .table-wrap { padding-left: 16px; padding-right: 16px; }
+    header { padding-top: 20px; }
+    .controls { gap: 8px; padding-top: 16px; }
+    .filter-group { width: calc(50% - 4px); }
+    .filter-group:last-child { width: 100%; }
+    select, input[type="text"] { min-width: unset; width: 100%; }
+    input[type="range"] { width: 100%; }
+    .store-toggle { width: 100%; }
+    .store-btn { flex: 1; text-align: center; }
+    .btn { width: 100%; text-align: center; }
+    .table-wrap { padding-bottom: 24px; }
+    table { min-width: 600px; }
+    .bar-bg { min-width: 30px; }
+    .gpu-name { max-width: 160px; font-size: 11px; }
+    td { padding: 7px 8px; font-size: 12px; }
+    th { padding: 8px 8px; font-size: 9px; }
+  }
+  @media (max-width: 480px) {
+    .filter-group { width: 100%; }
+    header h1 { font-size: 22px; }
+    table { min-width: 480px; }
+    .gpu-name { max-width: 120px; font-size: 10px; }
+    td { padding: 6px 6px; font-size: 11px; }
+    th { padding: 7px 6px; font-size: 9px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1><span class="dhs">Color</span><span class="ali">Bit</span> <span style="color:#fff;">Stats</span></h1>
+
+</header>
+
+<div class="controls">
+  <div class="filter-group">
+    <label>Магазин</label>
+    <div class="store-toggle">
+      <button class="store-btn active-all" id="sAll" onclick="setStore('all')">Все</button>
+      <button class="store-btn" id="sDhs" onclick="setStore('dhs')">DHS</button>
+      <button class="store-btn" id="sAli" onclick="setStore('ali')">Ali</button>
+    </div>
+  </div>
+  <div class="filter-group">
+    <label>Бренд GPU</label>
+    <select id="filterBrand">
+      <option value="all">Все</option>
+      <option value="nvidia">NVIDIA</option>
+      <option value="amd">AMD</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <label>Макс. цена ($)</label>
+    <div class="filter-row">
+      <input type="range" id="filterPrice" min="50" max="3999" value="3999" step="10">
+      <span class="range-val" id="priceVal">3999$</span>
+    </div>
+  </div>
+  <div class="filter-group">
+    <label>Макс. TDP (W)</label>
+    <div class="filter-row">
+      <input type="range" id="filterTdp" min="50" max="575" value="575" step="5">
+      <span class="range-val" id="tdpVal">575W</span>
+    </div>
+  </div>
+  <div class="filter-group">
+    <label>Мин. MH/s</label>
+    <div class="filter-row">
+      <input type="range" id="filterHash" min="0" max="236" value="0" step="1">
+      <span class="range-val" id="hashVal">0</span>
+    </div>
+  </div>
+  <div class="filter-group">
+    <label>Поиск</label>
+    <input type="text" id="filterSearch" placeholder="RTX 3080, RX 580...">
+  </div>
+  <button class="btn btn-outline" onclick="resetFilters()">Сброс</button>
+</div>
+
+
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr>
+      <th onclick="sortTable(0)" data-col="0">#<span class="sa"></span></th>
+      <th onclick="sortTable(1)" data-col="1">Видеокарта<span class="sa"></span></th>
+      <th onclick="sortTable(2)" data-col="2">Бренд<span class="sa"></span></th>
+      <th onclick="sortTable(10)" data-col="10">Магазин<span class="sa"></span></th>
+      <th onclick="sortTable(3)" data-col="3">MH/s<span class="sa"></span></th>
+      <th onclick="sortTable(4)" data-col="4">TDP<span class="sa"></span></th>
+      <th onclick="sortTable(5)" data-col="5">Цена $<span class="sa"></span></th>
+
+    </tr>
+  </thead>
+  <tbody id="gpuBody"></tbody>
+</table>
+</div>
+
+
+
+<script>
+const gpus = [
+  // DHS
+  {id:1,  name:"PowerColor AMD Radeon RX 550 Red Dragon",        brand:"AMD",    mh:12,     w:50,  price:79,   store:"dhs"},
+  {id:2,  name:"MSI GeForce GTX 1630 AERO ITX OC",               brand:"NVIDIA", mh:8.76,   w:75,  price:99,   store:"dhs"},
+  {id:3,  name:"GIGABYTE GeForce GTX 1650 D5",                   brand:"NVIDIA", mh:14,     w:75,  price:125,  store:"dhs"},
+  {id:4,  name:"MSI GeForce GTX 1650 SUPER GAMING X",            brand:"NVIDIA", mh:16.64,  w:100, price:155,  store:"dhs"},
+  {id:5,  name:"MSI GeForce GTX 1050 Ti GAMING X",               brand:"NVIDIA", mh:16.46,  w:75,  price:165,  store:"dhs"},
+  {id:6,  name:"PowerColor AMD Radeon RX 6500 XT ITX",           brand:"AMD",    mh:13.04,  w:100, price:199,  store:"dhs"},
+  {id:7,  name:"Sapphire PULSE AMD Radeon RX 6500 XT",           brand:"AMD",    mh:13.10,  w:110, price:220,  store:"dhs"},
+  {id:8,  name:"Palit GeForce GTX 1660 SUPER Gaming Pro OC",     brand:"NVIDIA", mh:31.60,  w:135, price:235,  store:"dhs"},
+  {id:9,  name:"PowerColor AMD Radeon RX 580 Red Dragon",        brand:"AMD",    mh:32,     w:185, price:249,  store:"dhs"},
+  {id:10, name:"KFA2 GeForce RTX 3050 CORE",                     brand:"NVIDIA", mh:23.20,  w:130, price:285,  store:"dhs"},
+  {id:11, name:"MSI Radeon RX 6600 XT GAMING",                   brand:"AMD",    mh:32.32,  w:160, price:365,  store:"dhs"},
+  {id:12, name:"MSI GeForce RTX 2060 Super VENTUS OC",           brand:"NVIDIA", mh:39.40,  w:170, price:380,  store:"dhs"},
+  {id:13, name:"Palit GeForce RTX 3060 DUAL",                    brand:"NVIDIA", mh:49.64,  w:170, price:380,  store:"dhs"},
+  {id:14, name:"MSI GeForce RTX 3060 GAMING TRIO PLUS",          brand:"NVIDIA", mh:50,     w:170, price:390,  store:"dhs"},
+  {id:15, name:"Powercolor Radeon RX 6600 XT Red Devil OC",      brand:"AMD",    mh:32.33,  w:160, price:400,  store:"dhs"},
+  {id:16, name:"PowerColor Hellhound Radeon RX 6650 XT OC2",     brand:"AMD",    mh:37,     w:190, price:449,  store:"dhs"},
+  {id:17, name:"INNO3D GeForce RTX 3060 Ti TWIN X2 OC",          brand:"NVIDIA", mh:60.61,  w:200, price:459,  store:"dhs"},
+  {id:18, name:"GIGABYTE Radeon RX 6650 XT GAMING OC",           brand:"AMD",    mh:37.10,  w:190, price:467,  store:"dhs"},
+  {id:19, name:"EVGA GeForce RTX 3060 Ti FTW3 ULTRA GAMING",     brand:"NVIDIA", mh:60.21,  w:200, price:500,  store:"dhs"},
+  {id:20, name:"GIGABYTE GeForce RTX 3050 EAGLE",                brand:"NVIDIA", mh:23.20,  w:130, price:299,  store:"dhs"},
+  {id:21, name:"ASUS TURBO GeForce RTX 3070",                    brand:"NVIDIA", mh:61.79,  w:220, price:524,  store:"dhs"},
+  {id:22, name:"Sapphire AMD Radeon RX 6700 XT GAMING",          brand:"AMD",    mh:47.02,  w:230, price:529,  store:"dhs"},
+  {id:23, name:"ASRock AMD Radeon RX 6700 XT Phantom Gaming OC", brand:"AMD",    mh:47.60,  w:230, price:561,  store:"dhs"},
+  {id:24, name:"ASUS GeForce RTX 3070 Noctua OC Edition",        brand:"NVIDIA", mh:62.09,  w:220, price:579,  store:"dhs"},
+  {id:25, name:"GIGABYTE AORUS GeForce RTX 3070 MASTER",         brand:"NVIDIA", mh:61.79,  w:220, price:608,  store:"dhs"},
+  {id:26, name:"ASUS Dual Radeon RX 6750 XT OC Edition",         brand:"AMD",    mh:57.92,  w:250, price:699,  store:"dhs"},
+  {id:27, name:"Palit GeForce RTX 3070 Ti GamingPro",            brand:"NVIDIA", mh:81.82,  w:290, price:729,  store:"dhs"},
+  {id:28, name:"MSI AMD Radeon RX 6750 XT GAMING X TRIO",        brand:"AMD",    mh:58.80,  w:250, price:737,  store:"dhs"},
+  {id:29, name:"ASUS TUF Gaming GeForce RTX 3070 Ti OC",         brand:"NVIDIA", mh:81.83,  w:290, price:749,  store:"dhs"},
+  {id:30, name:"EVGA GeForce RTX 3070 Ti FTW3 ULTRA GAMING",     brand:"NVIDIA", mh:82.32,  w:290, price:775,  store:"dhs"},
+  {id:31, name:"ASUS AMD Radeon RX 6800 XT STRIX GAMING OC",     brand:"AMD",    mh:93.61,  w:300, price:799,  store:"dhs"},
+  {id:32, name:"GIGABYTE GeForce RTX 3080 TURBO",                brand:"NVIDIA", mh:97.88,  w:320, price:825,  store:"dhs"},
+  {id:33, name:"MSI GeForce RTX 4070 VENTUS 3X E OC",            brand:"NVIDIA", mh:58.44,  w:200, price:835,  store:"dhs"},
+  {id:34, name:"Sapphire AMD Radeon RX 6800 XT",                 brand:"AMD",    mh:93.40,  w:300, price:849,  store:"dhs"},
+  {id:35, name:"Palit GeForce RTX 5070 GamingPro",               brand:"NVIDIA", mh:99.14,  w:250, price:869,  store:"dhs"},
+  {id:36, name:"GIGABYTE GeForce RTX 3080 EAGLE OC",             brand:"NVIDIA", mh:97.90,  w:320, price:871,  store:"dhs"},
+  {id:37, name:"ASUS ROG Strix GeForce RTX 3080 White OC",       brand:"NVIDIA", mh:97.91,  w:320, price:930,  store:"dhs"},
+  {id:38, name:"Sapphire TOXIC AMD Radeon RX 6900 XT",           brand:"AMD",    mh:104.08, w:300, price:960,  store:"dhs"},
+  {id:39, name:"ColorFul GeForce RTX 3080 Ti Battle-Ax",         brand:"NVIDIA", mh:111.06, w:325, price:975,  store:"dhs"},
+  {id:40, name:"GIGABYTE GeForce RTX 4070 SUPER AERO OC",        brand:"NVIDIA", mh:65,     w:220, price:1021, store:"dhs"},
+  {id:41, name:"GIGABYTE Radeon RX 6900 XT AORUS XTREME WF",     brand:"AMD",    mh:106.58, w:300, price:1050, store:"dhs"},
+  {id:42, name:"KFA2 GeForce RTX 4070 Ti ST OC",                 brand:"NVIDIA", mh:68,     w:290, price:1089, store:"dhs"},
+  {id:43, name:"ASUS ROG Strix GeForce RTX 3080 Ti OC",          brand:"NVIDIA", mh:112.36, w:329, price:1099, store:"dhs"},
+  {id:44, name:"Palit GeForce RTX 4070 Ti GameRock Classic OC",  brand:"NVIDIA", mh:69,     w:295, price:1135, store:"dhs"},
+  {id:45, name:"MSI GeForce RTX 4070 Ti GAMING X TRIO",          brand:"NVIDIA", mh:70,     w:290, price:1198, store:"dhs"},
+  {id:46, name:"MSI GeForce RTX 4070 Ti SUPER EXPERT",           brand:"NVIDIA", mh:74.02,  w:285, price:1214, store:"dhs"},
+  {id:47, name:"GIGABYTE AORUS GeForce RTX 3080 Ti XTREME WF",   brand:"NVIDIA", mh:112.36, w:320, price:1230, store:"dhs"},
+  {id:48, name:"GIGABYTE AMD Radeon RX 6950 XT GAMING OC",       brand:"AMD",    mh:113.05, w:350, price:1350, store:"dhs"},
+  {id:49, name:"GIGABYTE Radeon RX 7900 XT GAMING OC",           brand:"AMD",    mh:101.89, w:300, price:1400, store:"dhs"},
+  {id:50, name:"GIGABYTE AMD Radeon RX 7900 XTX",                brand:"AMD",    mh:117.08, w:355, price:1480, store:"dhs"},
+  {id:51, name:"PowerColor Hellhound AMD Radeon RX 7900 XT",     brand:"AMD",    mh:100.50, w:300, price:1499, store:"dhs"},
+  {id:52, name:"Sapphire AMD Radeon RX 6950 XT TOXIC GAMING OC", brand:"AMD",    mh:113.05, w:350, price:1500, store:"dhs"},
+  {id:53, name:"PowerColor Red Devil AMD Radeon RX 7900 XTX",    brand:"AMD",    mh:117.34, w:355, price:1560, store:"dhs"},
+  {id:54, name:"ASUS GeForce RTX 3090 TURBO",                    brand:"NVIDIA", mh:109.56, w:350, price:1599, store:"dhs"},
+  {id:55, name:"KFA2 GeForce RTX 3090 SG",                       brand:"NVIDIA", mh:110.17, w:350, price:1680, store:"dhs"},
+  {id:56, name:"MSI GeForce RTX 3090 SUPRIM X",                  brand:"NVIDIA", mh:110.36, w:350, price:1750, store:"dhs"},
+  {id:57, name:"GIGABYTE GeForce RTX 3090 TI GAMING OC",         brand:"NVIDIA", mh:123.10, w:450, price:1950, store:"dhs"},
+  {id:58, name:"MSI GeForce RTX 3090 Ti GAMING X TRIO",          brand:"NVIDIA", mh:124.30, w:450, price:2100, store:"dhs"},
+  {id:59, name:"Palit GeForce RTX 3090 TI GameRock OC",          brand:"NVIDIA", mh:134,    w:400, price:2250, store:"dhs"},
+  {id:60, name:"ColorFul iGame GeForce RTX 4080 Ultra W OC-V",   brand:"NVIDIA", mh:139.20, w:320, price:2300, store:"dhs"},
+  {id:61, name:"Palit GeForce RTX 4080 GamingPro",               brand:"NVIDIA", mh:138,    w:320, price:2369, store:"dhs"},
+  {id:62, name:"ASUS ROG Strix GeForce RTX 4080",                brand:"NVIDIA", mh:138,    w:320, price:2449, store:"dhs"},
+  {id:63, name:"GIGABYTE GeForce RTX 5080",                      brand:"NVIDIA", mh:192.85, w:360, price:3149, store:"dhs"},
+  {id:64, name:"KFA2 GeForce RTX 4090 HOF",                      brand:"NVIDIA", mh:166.30, w:450, price:3449, store:"dhs"},
+  {id:65, name:"MSI GeForce RTX 4090 GAMING X TRIO",             brand:"NVIDIA", mh:166.45, w:455, price:3499, store:"dhs"},
+  {id:66, name:"ZOTAC GAMING GeForce RTX 4090 Trinity OC",       brand:"NVIDIA", mh:167.10, w:450, price:3549, store:"dhs"},
+  {id:67, name:"Palit GeForce RTX 4090 GameRock OC",             brand:"NVIDIA", mh:167.20, w:455, price:3600, store:"dhs"},
+  {id:68, name:"Palit GeForce RTX 5090 GameRock",                brand:"NVIDIA", mh:236.70, w:575, price:3999, store:"dhs"},
+  // AliExpress
+  {id:69, name:"PowerColor AMD Radeon RX 550 Red Dragon",        brand:"AMD",    mh:12,     w:50,  price:50,   store:"ali"},
+  {id:70, name:"AFOX AMD Radeon RX 560",                         brand:"AMD",    mh:10.27,  w:75,  price:75,   store:"ali"},
+  {id:71, name:"GIGABYTE GTX 960 4GD5",                          brand:"NVIDIA", mh:11.92,  w:120, price:110,  store:"ali"},
+  {id:72, name:"ASUS AMD Radeon RX 570 ROG STRIX",               brand:"AMD",    mh:28,     w:145, price:115,  store:"ali"},
+  {id:73, name:"Graphicsplayer GeForce GTX 1050 Ti",             brand:"NVIDIA", mh:15.98,  w:75,  price:128,  store:"ali"},
+  {id:74, name:"SAPPHIRE HD7950",                                brand:"AMD",    mh:18,     w:200, price:130,  store:"ali"},
+  {id:75, name:"MSI AMD Radeon RX 580 8GB ARMOR OC",             brand:"AMD",    mh:32.70,  w:185, price:139,  store:"ali"},
+  {id:76, name:"ASUS GeForce GTX 1060 Dual OC",                  brand:"NVIDIA", mh:19.82,  w:120, price:149,  store:"ali"},
+  {id:77, name:"SHELI Radeon RX 5500 XT",                        brand:"AMD",    mh:25,     w:130, price:155,  store:"ali"},
+  {id:78, name:"Sapphire AMD Radeon RX 590 Nitro+",              brand:"AMD",    mh:33.90,  w:250, price:165,  store:"ali"},
+  {id:79, name:"MSI GeForce RTX 4090 GAMING X TRIO",             brand:"NVIDIA", mh:166.45, w:455, price:279,  store:"ali"},
+  {id:80, name:"MSI GeForce GTX 1080 GAMING X",                  brand:"NVIDIA", mh:38.08,  w:180, price:275,  store:"ali"},
+  {id:81, name:"Gigabyte GeForce RTX 2060",                      brand:"NVIDIA", mh:27.74,  w:160, price:249,  store:"ali"},
+  {id:82, name:"ASUS GTX 1070 Ti ROG STRIX OC",                  brand:"NVIDIA", mh:34.77,  w:180, price:235,  store:"ali"},
+  {id:83, name:"SAPPHIRE Radeon R9 390",                         brand:"AMD",    mh:29.22,  w:275, price:220,  store:"ali"},
+  {id:84, name:"ZOTAC GTX 1070",                                 brand:"NVIDIA", mh:29.14,  w:150, price:205,  store:"ali"},
+  {id:85, name:"Sapphire RX 5600 XT",                            brand:"AMD",    mh:38.10,  w:150, price:199,  store:"ali"},
+  {id:86, name:"SKYWIND GeForce GTX 780 Ti",                     brand:"NVIDIA", mh:17.53,  w:250, price:180,  store:"ali"},
+  {id:87, name:"GIGABYTE GTX 1060 6G",                           brand:"NVIDIA", mh:24.37,  w:120, price:172,  store:"ali"},
+  {id:88, name:"HUANANZHI GTX 970",                              brand:"NVIDIA", mh:17.76,  w:145, price:169,  store:"ali"},
+  {id:89, name:"NVIDIA GeForce RTX 2080 Ti Founders Edition",    brand:"NVIDIA", mh:69,     w:360, price:1099, store:"ali"},
+  {id:90, name:"ASUS GeForce RTX 2080 ROG STRIX WHITE OC",       brand:"NVIDIA", mh:49,     w:235, price:699,  store:"ali"},
+  {id:91, name:"AMD Radeon RX Vega 64",                          brand:"AMD",    mh:49,     w:295, price:420,  store:"ali"},
+  {id:92, name:"SOYO GeForce RTX 2070",                          brand:"NVIDIA", mh:36.60,  w:250, price:375,  store:"ali"},
+  {id:93, name:"Tianfeng GTX 1080 Ti",                           brand:"NVIDIA", mh:45.80,  w:260, price:310,  store:"ali"},
+  {id:94, name:"Sapphire RX Vega 56",                            brand:"AMD",    mh:47,     w:254, price:295,  store:"ali"},
+  {id:95, name:"Sapphire Radeon RX 5700 XT",                     brand:"AMD",    mh:54,     w:225, price:289,  store:"ali"},
+];
+
+const maxMh = Math.max(...gpus.map(g=>g.mh));
+const maxW  = Math.max(...gpus.map(g=>g.w));
+gpus.forEach(g => {
+  g.mhPerDollar = +(g.mh/g.price).toFixed(4);
+  g.mhPerWatt   = +(g.mh/g.w).toFixed(4);
+});
+
+const mhd_sorted = [...gpus].sort((a,b)=>b.mhPerDollar-a.mhPerDollar).map(g=>g.mhPerDollar);
+const p10=mhd_sorted[Math.floor(mhd_sorted.length*0.10)];
+const p25=mhd_sorted[Math.floor(mhd_sorted.length*0.25)];
+const p50=mhd_sorted[Math.floor(mhd_sorted.length*0.50)];
+const p75=mhd_sorted[Math.floor(mhd_sorted.length*0.75)];
+
+function getTier(v){ if(v>=p10)return'S'; if(v>=p25)return'A'; if(v>=p50)return'B'; if(v>=p75)return'C'; return'D'; }
+const valuePicks = new Set(gpus.filter(g=>['S','A'].includes(getTier(g.mhPerDollar))).map(g=>g.id));
+
+let currentData=[...gpus], sortCol=-1, sortDir=1, storeFilter='all';
+
+function setStore(s){
+  storeFilter=s;
+  document.getElementById('sAll').className='store-btn'+(s==='all'?' active-all':'');
+  document.getElementById('sDhs').className='store-btn'+(s==='dhs'?' active-dhs':'');
+  document.getElementById('sAli').className='store-btn'+(s==='ali'?' active-ali':'');
+  applyFilters();
+}
+
+function applyFilters(){
+  const brand=document.getElementById('filterBrand').value;
+  const price=+document.getElementById('filterPrice').value;
+  const tdp=+document.getElementById('filterTdp').value;
+  const hash=+document.getElementById('filterHash').value;
+  const search=document.getElementById('filterSearch').value.toLowerCase().trim();
+  currentData=gpus.filter(g=>{
+    if(storeFilter!=='all'&&g.store!==storeFilter)return false;
+    if(brand!=='all'&&g.brand.toLowerCase()!==brand)return false;
+    if(g.price>price)return false;
+    if(g.w>tdp)return false;
+    if(g.mh<hash)return false;
+    if(search&&!g.name.toLowerCase().includes(search))return false;
+    return true;
+  });
+  if(sortCol>=0)doSort();
+  renderTable();
+}
+
+function renderTable(){
+  const tbody=document.getElementById('gpuBody');
+  tbody.innerHTML='';
+  if(!currentData.length){
+    tbody.innerHTML=`<tr><td colspan="7" style="text-align:center;padding:32px;color:var(--muted);font-family:'Space Mono',monospace;font-size:12px;">Нет данных по фильтрам</td></tr>`;
+    document.getElementById('bestValue').textContent='—';
+    return;
+  }
+  currentData.forEach((g,idx)=>{
+    const mhPct=(g.mh/maxMh*100).toFixed(1);
+    const wPct=(g.w/maxW*100).toFixed(1);
+    const bb=g.brand==='AMD'?`<span class="badge badge-amd">AMD</span>`:`<span class="badge badge-nvidia">NVIDIA</span>`;
+    const sb=g.store==='dhs'?`<span class="store-badge store-dhs">DHS</span>`:`<span class="store-badge store-ali">Ali</span>`;
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td class="mono" style="color:var(--muted);font-size:11px;">${idx+1}</td>
+      <td><div class="gpu-name">${g.name}</div></td>
+      <td>${bb}</td>
+      <td>${sb}</td>
+      <td><div class="bar-wrap"><span class="mono" style="min-width:50px;color:var(--accent);">${g.mh}</span><div class="bar-bg"><div class="bar-fill bar-mh" style="width:${mhPct}%"></div></div></div></td>
+      <td><div class="bar-wrap"><span class="mono" style="min-width:42px;">${g.w}W</span><div class="bar-bg"><div class="bar-fill bar-w" style="width:${wPct}%"></div></div></div></td>
+      <td class="mono" style="color:#fff;font-weight:700;">${g.price}$</td>
+      `;
+    tbody.appendChild(tr);
+  });
+}
+
+function sortTable(col){
+  if(sortCol===col)sortDir*=-1; else{sortCol=col;sortDir=1;}
+  doSort(); renderTable();
+  document.querySelectorAll('th').forEach(th=>{
+    const c=+th.getAttribute('data-col');
+    const a=th.querySelector('.sa');
+    if(a)a.textContent=c===col?(sortDir===1?' ↑':' ↓'):'';
+  });
+}
+
+function doSort(){
+  const cm={0:g=>g.id,1:g=>g.name,2:g=>g.brand,3:g=>g.mh,4:g=>g.w,5:g=>g.price,6:g=>g.mhPerDollar,7:g=>g.mhPerWatt,8:g=>['S','A','B','C','D'].indexOf(getTier(g.mhPerDollar)),10:g=>g.store};
+  const fn=cm[sortCol]||(g=>g.id);
+  currentData.sort((a,b)=>{const va=fn(a),vb=fn(b);return va<vb?-1*sortDir:va>vb?sortDir:0;});
+}
+
+function resetFilters(){
+  document.getElementById('filterBrand').value='all';
+  document.getElementById('filterPrice').value=3999; document.getElementById('priceVal').textContent='3999$'; updateTrack(document.getElementById('filterPrice'),50,3999);
+  document.getElementById('filterTdp').value=575;   document.getElementById('tdpVal').textContent='575W';   updateTrack(document.getElementById('filterTdp'),50,575);
+  document.getElementById('filterHash').value=0;    document.getElementById('hashVal').textContent='0';     updateTrack(document.getElementById('filterHash'),0,236);
+  document.getElementById('filterSearch').value='';
+  setStore('all'); sortCol=-1; sortDir=1;
+  document.querySelectorAll('th .sa').forEach(el=>el.textContent='');
+}
+
+document.getElementById('filterPrice').addEventListener('input',function(){
+  document.getElementById('priceVal').textContent=this.value+'$';
+  updateTrack(this, 50, 3999);
+  applyFilters();
+});
+document.getElementById('filterTdp').addEventListener('input',function(){
+  document.getElementById('tdpVal').textContent=this.value+'W';
+  updateTrack(this, 50, 575);
+  applyFilters();
+});
+document.getElementById('filterHash').addEventListener('input',function(){
+  document.getElementById('hashVal').textContent=this.value;
+  updateTrack(this, 0, 236);
+  applyFilters();
+});
+
+function updateTrack(el, min, max){
+  const pct = (el.value - min) / (max - min) * 100;
+  el.style.background = `linear-gradient(to right, var(--accent) ${pct}%, var(--border) ${pct}%)`;
+}
+
+// Init tracks
+updateTrack(document.getElementById('filterPrice'), 50, 3999);
+updateTrack(document.getElementById('filterTdp'), 50, 575);
+updateTrack(document.getElementById('filterHash'), 0, 236);
+document.getElementById('filterBrand').addEventListener('change',applyFilters);
+document.getElementById('filterSearch').addEventListener('input',applyFilters);
+
+applyFilters();
+</script>
+</body>
+</html>
