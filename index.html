@@ -134,6 +134,20 @@
   .eff-d { background:rgba(255,68,102,0.1); color:var(--red);     border:1px solid rgba(255,68,102,0.2); }
   .legend { display:flex; flex-wrap:wrap; gap:12px; padding:0 32px 24px; font-family:'Space Mono',monospace; font-size:10px; color:var(--muted); }
   .legend-item { display:flex; align-items:center; gap:5px; }
+  /* NAV TABS */
+  .nav-tabs { display:flex; gap:0; padding:20px 32px 0; position:relative; z-index:1; }
+  .nav-tab { padding:9px 24px; font-family:'Space Mono',monospace; font-size:11px; text-transform:uppercase; letter-spacing:1px; cursor:pointer; border:1px solid var(--border); background:var(--surface2); color:var(--muted); transition:all 0.15s; border-bottom:none; }
+  .nav-tab:first-child { border-radius:6px 0 0 0; }
+  .nav-tab:last-child  { border-radius:0 6px 0 0; }
+  .nav-tab.active { background:var(--surface); color:#fff; border-color:var(--accent); border-bottom:1px solid var(--surface); position:relative; z-index:2; }
+  .nav-tab:not(.active):hover { color:var(--accent); border-color:var(--accent); }
+  .section { display:none; }
+  .section.active { display:block; }
+  /* CPU badge */
+  .badge-intel { background:rgba(0,100,230,0.18); color:#4da6ff; border:1px solid rgba(0,100,230,0.3); }
+  .badge-amd-cpu { background:rgba(255,107,53,0.18); color:var(--accent2); border:1px solid rgba(255,107,53,0.3); }
+  .bar-ghz { background:linear-gradient(90deg,#b44fff,#7722cc); }
+  .bar-cores { background:linear-gradient(90deg,#00e5ff,#0088aa); }
   @media (max-width: 768px) {
     header, .controls, .table-wrap { padding-left: 16px; padding-right: 16px; }
     header { padding-top: 20px; }
@@ -169,6 +183,12 @@
 
 </header>
 
+<div class="nav-tabs">
+  <div class="nav-tab active" id="tabGpu" onclick="switchTab('gpu')">🖥 Видеокарты</div>
+  <div class="nav-tab" id="tabCpu" onclick="switchTab('cpu')">⚙ Процессоры</div>
+</div>
+
+<div id="sectionGpu" class="section active">
 <div class="controls">
   <div class="filter-group">
     <label>Магазин</label>
@@ -189,14 +209,14 @@
   <div class="filter-group">
     <label>Макс. цена ($)</label>
     <div class="filter-row">
-      <input type="range" id="filterPrice" min="50" max="4000" value="4000" step="10">
+      <input type="range" id="filterPrice" min="50" max="4000" value="4000" step="1">
       <span class="range-val" id="priceVal">4000$</span>
     </div>
   </div>
   <div class="filter-group">
     <label>Макс. TDP (W)</label>
     <div class="filter-row">
-      <input type="range" id="filterTdp" min="50" max="575" value="575" step="5">
+      <input type="range" id="filterTdp" min="50" max="575" value="575" step="1">
       <span class="range-val" id="tdpVal">575W</span>
     </div>
   </div>
@@ -232,9 +252,87 @@
   </thead>
   <tbody id="gpuBody"></tbody>
 </table>
+</div><!-- /table-wrap -->
+
+</div><!-- /sectionGpu -->
+
+<!-- CPU SECTION -->
+<div id="sectionCpu" class="section">
+
+<div class="controls">
+  <div class="filter-group">
+    <label>Магазин</label>
+    <div class="store-toggle">
+      <button class="store-btn active-all" id="cpuSAll" onclick="setCpuStore('all')">Все</button>
+      <button class="store-btn" id="cpuSDhs" onclick="setCpuStore('dhs')">DHS</button>
+      <button class="store-btn" id="cpuSAli" onclick="setCpuStore('ali')">Ali</button>
+    </div>
+  </div>
+  <div class="filter-group">
+    <label>Бренд CPU</label>
+    <select id="cpuFilterBrand">
+      <option value="all">Все</option>
+      <option value="intel">Intel</option>
+      <option value="amd">AMD</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <label>Макс. цена ($)</label>
+    <div class="filter-row">
+      <input type="range" id="cpuFilterPrice" min="4" max="10000" value="10000" step="1">
+      <span class="range-val" id="cpuPriceVal">10000$</span>
+    </div>
+  </div>
+  <div class="filter-group">
+    <label>Макс. TDP (W)</label>
+    <div class="filter-row">
+      <input type="range" id="cpuFilterTdp" min="35" max="360" value="360" step="1">
+      <span class="range-val" id="cpuTdpVal">360W</span>
+    </div>
+  </div>
+  <div class="filter-group">
+    <label>Мин. ядер</label>
+    <div class="filter-row">
+      <input type="range" id="cpuFilterCores" min="1" max="96" value="1" step="1">
+      <span class="range-val" id="cpuCoresVal">1</span>
+    </div>
+  </div>
+  <div class="filter-group">
+    <label>Сокет</label>
+    <select id="cpuFilterSocket">
+      <option value="all">Все</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <label>Поиск</label>
+    <input type="text" id="cpuFilterSearch" placeholder="Ryzen, Xeon, i9...">
+  </div>
+  <button class="btn btn-outline" onclick="resetCpuFilters()">Сброс</button>
 </div>
 
+<div class="stats-bar" id="cpuStatsBar" style="display:none;"></div>
 
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr>
+      <th onclick="sortCpuTable(0)" data-col="0">#<span class="sa"></span></th>
+      <th onclick="sortCpuTable(1)" data-col="1">Процессор<span class="sa"></span></th>
+      <th onclick="sortCpuTable(2)" data-col="2">Бренд<span class="sa"></span></th>
+      <th onclick="sortCpuTable(9)" data-col="9">Магазин<span class="sa"></span></th>
+      <th onclick="sortCpuTable(3)" data-col="3">Сокет<span class="sa"></span></th>
+      <th onclick="sortCpuTable(4)" data-col="4">Ядра / Потоки<span class="sa"></span></th>
+      <th onclick="sortCpuTable(5)" data-col="5">Частота<span class="sa"></span></th>
+      <th onclick="sortCpuTable(6)" data-col="6">TDP<span class="sa"></span></th>
+      <th onclick="sortCpuTable(7)" data-col="7">Цена $<span class="sa"></span></th>
+      <th onclick="sortCpuTable(8)" data-col="8" style="display:none;">$/ядро<span class="sa"></span></th>
+    </tr>
+  </thead>
+  <tbody id="cpuBody"></tbody>
+</table>
+</div>
+
+</div><!-- /sectionCpu -->
 
 <script>
 const gpus = [
@@ -375,6 +473,7 @@ function applyFilters(){
     if(g.price>price)return false;
     if(g.w>tdp)return false;
     if(g.mh<hash)return false;
+
     if(search&&!g.name.toLowerCase().includes(search))return false;
     return true;
   });
@@ -464,6 +563,209 @@ document.getElementById('filterBrand').addEventListener('change',applyFilters);
 document.getElementById('filterSearch').addEventListener('input',applyFilters);
 
 applyFilters();
+</script>
+
+<script>
+// ========== CPU SECTION ==========
+const cpus = [
+  // AliExpress
+  {id:1,  name:"Intel Celeron 420",              brand:"Intel", socket:"LGA 775",    cores:1,  threads:1,   ghz:1.6, tdp:35,  price:4,     store:"ali"},
+  {id:2,  name:"AMD Sempron 145",                brand:"AMD",   socket:"AM3",        cores:1,  threads:1,   ghz:2.8, tdp:45,  price:5,     store:"ali"},
+  {id:3,  name:"Intel Core 2 Duo E8500",         brand:"Intel", socket:"LGA 775",    cores:2,  threads:2,   ghz:3.16,tdp:65,  price:9,     store:"ali"},
+  {id:4,  name:"AMD Athlon II X2 280",           brand:"AMD",   socket:"AM3",        cores:2,  threads:2,   ghz:3.6, tdp:65,  price:10,    store:"ali"},
+  {id:5,  name:"Intel Xeon E5420",               brand:"Intel", socket:"LGA 775",    cores:4,  threads:4,   ghz:2.5, tdp:80,  price:12,    store:"ali"},
+  {id:6,  name:"Intel Xeon X5687",               brand:"Intel", socket:"LGA 1366",   cores:4,  threads:8,   ghz:3.6, tdp:130, price:20,    store:"ali"},
+  {id:7,  name:"AMD FX-4300",                    brand:"AMD",   socket:"AM3+",       cores:4,  threads:8,   ghz:3.8, tdp:95,  price:25,    store:"ali"},
+  {id:8,  name:"Intel Xeon X5690",               brand:"Intel", socket:"LGA 1366",   cores:6,  threads:12,  ghz:3.73,tdp:130, price:39,    store:"ali"},
+  {id:9,  name:"Intel Xeon E5 1650 V2",          brand:"Intel", socket:"LGA 2011",   cores:6,  threads:12,  ghz:3.5, tdp:130, price:45,    store:"ali"},
+  {id:10, name:"AMD FX-6300",                    brand:"AMD",   socket:"AM3+",       cores:6,  threads:6,   ghz:3.8, tdp:95,  price:51,    store:"ali"},
+  {id:11, name:"Intel Xeon E5-4655V4",           brand:"Intel", socket:"LGA 2011-3", cores:8,  threads:16,  ghz:3.2, tdp:135, price:85,    store:"ali"},
+  {id:12, name:"AMD FX-8370",                    brand:"AMD",   socket:"AM3+",       cores:8,  threads:8,   ghz:4.3, tdp:125, price:105,   store:"ali"},
+  {id:13, name:"Intel Xeon E5 2680 V2",          brand:"Intel", socket:"LGA 2011",   cores:10, threads:20,  ghz:2.1, tdp:115, price:220,   store:"ali"},
+  {id:14, name:"Intel Xeon E5 2697 V2",          brand:"Intel", socket:"LGA 2011",   cores:12, threads:24,  ghz:2.7, tdp:130, price:275,   store:"ali"},
+  {id:15, name:"Intel E5-2697V4",                brand:"Intel", socket:"LGA 2011-3", cores:18, threads:36,  ghz:2.3, tdp:145, price:335,   store:"ali"},
+  {id:16, name:"Intel Xeon QS E5 4669V4",        brand:"Intel", socket:"LGA 2011-3", cores:22, threads:44,  ghz:3.0, tdp:135, price:589,   store:"ali"},
+  {id:17, name:"AMD EPYC 7282",                  brand:"AMD",   socket:"SP3",        cores:16, threads:32,  ghz:3.0, tdp:120, price:621,   store:"ali"},
+  {id:18, name:"AMD EPYC 7502",                  brand:"AMD",   socket:"SP3",        cores:32, threads:64,  ghz:3.2, tdp:180, price:1752,  store:"ali"},
+  {id:19, name:"AMD EPYC 7763",                  brand:"AMD",   socket:"SP3",        cores:64, threads:128, ghz:3.5, tdp:280, price:7890,  store:"ali"},
+  {id:20, name:"AMD EPYC 9654",                  brand:"AMD",   socket:"SP5",        cores:96, threads:192, ghz:3.7, tdp:360, price:10000, store:"ali"},
+  // DHS
+  {id:21, name:"Intel Celeron G5905 BOX",        brand:"Intel", socket:"LGA 1200",   cores:2,  threads:2,   ghz:2.8, tdp:58,  price:55,    store:"dhs"},
+  {id:22, name:"Intel Celeron G6900 BOX",        brand:"Intel", socket:"LGA 1700",   cores:2,  threads:2,   ghz:3.2, tdp:46,  price:75,    store:"dhs"},
+  {id:23, name:"AMD Ryzen 3 1200 BOX",           brand:"AMD",   socket:"AM4",        cores:4,  threads:4,   ghz:3.4, tdp:65,  price:89,    store:"dhs"},
+  {id:24, name:"Intel Pentium Gold G6405 BOX",   brand:"Intel", socket:"LGA 1200",   cores:2,  threads:4,   ghz:4.1, tdp:58,  price:92,    store:"dhs"},
+  {id:25, name:"Intel Core i3-10100F BOX",       brand:"Intel", socket:"LGA 1200",   cores:4,  threads:8,   ghz:3.6, tdp:65,  price:97,    store:"dhs"},
+  {id:26, name:"Intel Pentium Gold G7400 BOX",   brand:"Intel", socket:"LGA 1700",   cores:2,  threads:4,   ghz:3.7, tdp:46,  price:102,   store:"dhs"},
+  {id:27, name:"AMD Ryzen 5 1600 BOX",           brand:"AMD",   socket:"AM4",        cores:6,  threads:12,  ghz:3.2, tdp:65,  price:115,   store:"dhs"},
+  {id:28, name:"Intel Core i3-12100F BOX",       brand:"Intel", socket:"LGA 1700",   cores:4,  threads:8,   ghz:3.8, tdp:75,  price:132,   store:"dhs"},
+  {id:29, name:"AMD Ryzen 3 3300X BOX",          brand:"AMD",   socket:"AM4",        cores:4,  threads:8,   ghz:3.9, tdp:95,  price:145,   store:"dhs"},
+  {id:30, name:"Intel Core i5-10400F BOX",       brand:"Intel", socket:"LGA 1200",   cores:6,  threads:12,  ghz:3.5, tdp:65,  price:152,   store:"dhs"},
+  {id:31, name:"AMD Ryzen 5 2600 BOX",           brand:"AMD",   socket:"AM4",        cores:6,  threads:12,  ghz:3.7, tdp:65,  price:160,   store:"dhs"},
+  {id:32, name:"Intel Core i5-11400F BOX",       brand:"Intel", socket:"LGA 1200",   cores:6,  threads:12,  ghz:3.8, tdp:65,  price:162,   store:"dhs"},
+  {id:33, name:"Intel Core i5-10600KF BOX",      brand:"Intel", socket:"LGA 1200",   cores:6,  threads:12,  ghz:3.8, tdp:125, price:167,   store:"dhs"},
+  {id:34, name:"AMD Ryzen 5 3600 BOX",           brand:"AMD",   socket:"AM4",        cores:6,  threads:12,  ghz:3.9, tdp:65,  price:199,   store:"dhs"},
+  {id:35, name:"AMD Ryzen 5 5600 BOX",           brand:"AMD",   socket:"AM4",        cores:6,  threads:12,  ghz:4.1, tdp:65,  price:219,   store:"dhs"},
+  {id:36, name:"AMD Ryzen 5 2600X BOX",          brand:"AMD",   socket:"AM4",        cores:6,  threads:12,  ghz:4.2, tdp:95,  price:229,   store:"dhs"},
+  {id:37, name:"Intel Core i5-12400F BOX",       brand:"Intel", socket:"LGA 1700",   cores:6,  threads:12,  ghz:4.3, tdp:75,  price:237,   store:"dhs"},
+  {id:38, name:"AMD Ryzen 5 3600X BOX",          brand:"AMD",   socket:"AM4",        cores:6,  threads:12,  ghz:4.4, tdp:95,  price:249,   store:"dhs"},
+  {id:39, name:"Intel Core i5-11600KF BOX",      brand:"Intel", socket:"LGA 1200",   cores:6,  threads:12,  ghz:4.5, tdp:125, price:257,   store:"dhs"},
+  {id:40, name:"Intel Core i7-10700F BOX",       brand:"Intel", socket:"LGA 1200",   cores:8,  threads:16,  ghz:3.6, tdp:75,  price:298,   store:"dhs"},
+  {id:41, name:"AMD Ryzen 7 2700 BOX",           brand:"AMD",   socket:"AM4",        cores:8,  threads:16,  ghz:3.5, tdp:75,  price:299,   store:"dhs"},
+  {id:42, name:"Intel Core i7-11700F BOX",       brand:"Intel", socket:"LGA 1200",   cores:8,  threads:16,  ghz:3.8, tdp:75,  price:310,   store:"dhs"},
+  {id:43, name:"AMD Ryzen 7 2700X BOX",          brand:"AMD",   socket:"AM4",        cores:8,  threads:16,  ghz:4.3, tdp:125, price:315,   store:"dhs"},
+  {id:44, name:"AMD Ryzen 5 5600X BOX",          brand:"AMD",   socket:"AM4",        cores:6,  threads:12,  ghz:4.4, tdp:95,  price:329,   store:"dhs"},
+  {id:45, name:"AMD Ryzen 7 3700X BOX",          brand:"AMD",   socket:"AM4",        cores:8,  threads:16,  ghz:4.5, tdp:125, price:345,   store:"dhs"},
+  {id:46, name:"Intel Core i7-10700KF BOX",      brand:"Intel", socket:"LGA 1200",   cores:8,  threads:16,  ghz:4.4, tdp:150, price:349,   store:"dhs"},
+  {id:47, name:"AMD Ryzen 7 5700X BOX",          brand:"AMD",   socket:"AM4",        cores:8,  threads:16,  ghz:4.6, tdp:125, price:369,   store:"dhs"},
+  {id:48, name:"Intel Core i7-11700KF BOX",      brand:"Intel", socket:"LGA 1200",   cores:8,  threads:16,  ghz:4.6, tdp:150, price:374,   store:"dhs"},
+  {id:49, name:"Intel Core i5-12600KF BOX",      brand:"Intel", socket:"LGA 1700",   cores:8,  threads:16,  ghz:5.0, tdp:150, price:382,   store:"dhs"},
+  {id:50, name:"AMD Ryzen 5 7600X BOX",          brand:"AMD",   socket:"AM5",        cores:6,  threads:12,  ghz:5.3, tdp:95,  price:399,   store:"dhs"},
+  {id:51, name:"Intel Core i9-10900F BOX",       brand:"Intel", socket:"LGA 1200",   cores:10, threads:20,  ghz:3.4, tdp:75,  price:400,   store:"dhs"},
+  {id:52, name:"Intel Core i9-11900F BOX",       brand:"Intel", socket:"LGA 1200",   cores:8,  threads:16,  ghz:4.8, tdp:75,  price:422,   store:"dhs"},
+  {id:53, name:"Intel Core i9-10900KF BOX",      brand:"Intel", socket:"LGA 1200",   cores:10, threads:20,  ghz:3.8, tdp:175, price:432,   store:"dhs"},
+  {id:54, name:"Intel Core i7-12700F BOX",       brand:"Intel", socket:"LGA 1700",   cores:10, threads:20,  ghz:4.1, tdp:95,  price:462,   store:"dhs"},
+  {id:55, name:"Intel Core i5-13600KF BOX",      brand:"Intel", socket:"LGA 1700",   cores:10, threads:20,  ghz:5.1, tdp:150, price:492,   store:"dhs"},
+  {id:56, name:"Intel Core i9-11900KF BOX",      brand:"Intel", socket:"LGA 1200",   cores:8,  threads:16,  ghz:5.0, tdp:175, price:520,   store:"dhs"},
+  {id:57, name:"Intel Core i7-12700KF BOX",      brand:"Intel", socket:"LGA 1700",   cores:10, threads:20,  ghz:4.8, tdp:200, price:532,   store:"dhs"},
+  {id:58, name:"Intel Core i9-12900F BOX",       brand:"Intel", socket:"LGA 1700",   cores:12, threads:24,  ghz:5.0, tdp:95,  price:564,   store:"dhs"},
+  {id:59, name:"AMD Ryzen 7 7700X BOX",          brand:"AMD",   socket:"AM5",        cores:8,  threads:16,  ghz:5.4, tdp:125, price:659,   store:"dhs"},
+  {id:60, name:"AMD Ryzen 9 3950X BOX",          brand:"AMD",   socket:"AM4",        cores:16, threads:32,  ghz:4.7, tdp:150, price:669,   store:"dhs"},
+  {id:61, name:"Intel Core i9-12900KF BOX",      brand:"Intel", socket:"LGA 1700",   cores:12, threads:24,  ghz:5.2, tdp:250, price:684,   store:"dhs"},
+  {id:62, name:"Intel Core i7-13700KF BOX",      brand:"Intel", socket:"LGA 1700",   cores:12, threads:24,  ghz:5.4, tdp:200, price:722,   store:"dhs"},
+  {id:63, name:"AMD Ryzen 9 5950X BOX",          brand:"AMD",   socket:"AM4",        cores:16, threads:32,  ghz:4.9, tdp:150, price:749,   store:"dhs"},
+  {id:64, name:"Intel Core i9-10920X BOX",       brand:"Intel", socket:"LGA 2066",   cores:12, threads:24,  ghz:4.8, tdp:165, price:833,   store:"dhs"},
+  {id:65, name:"AMD Ryzen 9 7950X BOX",          brand:"AMD",   socket:"AM5",        cores:16, threads:32,  ghz:5.6, tdp:150, price:900,   store:"dhs"},
+  {id:66, name:"Intel Core i9-13900KF BOX",      brand:"Intel", socket:"LGA 1700",   cores:16, threads:32,  ghz:5.8, tdp:250, price:999,   store:"dhs"},
+  {id:67, name:"AMD Ryzen Threadripper PRO 3955WX", brand:"AMD",socket:"sWRX8",      cores:16, threads:32,  ghz:4.3, tdp:280, price:1180,  store:"dhs"},
+  {id:68, name:"Intel Core i9-10940X BOX",       brand:"Intel", socket:"LGA 2066",   cores:14, threads:28,  ghz:4.8, tdp:165, price:1250,  store:"dhs"},
+  {id:69, name:"Intel Core i9-10980XE BOX",      brand:"Intel", socket:"LGA 2066",   cores:18, threads:36,  ghz:4.8, tdp:165, price:1666,  store:"dhs"},
+  {id:70, name:"AMD Ryzen Threadripper PRO 3975WX", brand:"AMD",socket:"sWRX8",      cores:32, threads:64,  ghz:4.2, tdp:280, price:3605,  store:"dhs"},
+  {id:71, name:"AMD Ryzen Threadripper PRO 3995WX", brand:"AMD",socket:"sWRX8",      cores:64, threads:128, ghz:4.2, tdp:280, price:7000,  store:"dhs"},
+];
+
+const maxCpuCores = Math.max(...cpus.map(c=>c.cores));
+const maxCpuGhz   = Math.max(...cpus.map(c=>c.ghz));
+cpus.forEach(c => { c.pricePerCore = +(c.price/c.cores).toFixed(2); });
+
+// Populate socket filter
+const sockets = [...new Set(cpus.map(c=>c.socket))].sort();
+const socketSel = document.getElementById('cpuFilterSocket');
+sockets.forEach(s=>{ const o=document.createElement('option'); o.value=s; o.textContent=s; socketSel.appendChild(o); });
+
+let cpuCurrentData=[...cpus], cpuSortCol=-1, cpuSortDir=1, cpuStoreFilter='all';
+
+function setCpuStore(s){
+  cpuStoreFilter=s;
+  document.getElementById('cpuSAll').className='store-btn'+(s==='all'?' active-all':'');
+  document.getElementById('cpuSDhs').className='store-btn'+(s==='dhs'?' active-dhs':'');
+  document.getElementById('cpuSAli').className='store-btn'+(s==='ali'?' active-ali':'');
+  applyCpuFilters();
+}
+
+function applyCpuFilters(){
+  const brand  = document.getElementById('cpuFilterBrand').value;
+  const price  = +document.getElementById('cpuFilterPrice').value;
+  const tdp    = +document.getElementById('cpuFilterTdp').value;
+  const cores  = +document.getElementById('cpuFilterCores').value;
+  const socket = document.getElementById('cpuFilterSocket').value;
+  const search = document.getElementById('cpuFilterSearch').value.toLowerCase().trim();
+  cpuCurrentData = cpus.filter(c=>{
+    if(cpuStoreFilter!=='all' && c.store!==cpuStoreFilter) return false;
+    if(brand!=='all' && c.brand.toLowerCase()!==brand) return false;
+    if(c.price>price) return false;
+    if(c.tdp>tdp) return false;
+    if(c.cores<cores) return false;
+    if(socket!=='all' && c.socket!==socket) return false;
+    if(search && !c.name.toLowerCase().includes(search)) return false;
+    return true;
+  });
+  if(cpuSortCol>=0) doCpuSort();
+  renderCpuTable();
+}
+
+function renderCpuTable(){
+  const tbody = document.getElementById('cpuBody');
+  tbody.innerHTML='';
+  const stats = document.getElementById('cpuStatsBar');
+  if(!cpuCurrentData.length){
+    tbody.innerHTML=`<tr><td colspan="10" style="text-align:center;padding:32px;color:var(--muted);font-family:'Space Mono',monospace;font-size:12px;">Нет данных по фильтрам</td></tr>`;
+    stats.innerHTML='';
+    return;
+  }
+  const bestPPC = [...cpuCurrentData].sort((a,b)=>a.pricePerCore-b.pricePerCore)[0];
+  stats.innerHTML=`Показано: <span>${cpuCurrentData.length}</span> процессоров &nbsp;|&nbsp; Лучший $/ядро: <span style="color:var(--green)">${bestPPC.name} — ${bestPPC.pricePerCore}$/ядро</span>`;
+
+  cpuCurrentData.forEach((c,idx)=>{
+    const ghzPct  = (c.ghz/maxCpuGhz*100).toFixed(1);
+    const corePct = (c.cores/maxCpuCores*100).toFixed(1);
+    const bb = c.brand==='Intel'
+      ? `<span class="badge badge-intel">Intel</span>`
+      : `<span class="badge badge-amd-cpu">AMD</span>`;
+    const sb = c.store==='dhs'
+      ? `<span class="store-badge store-dhs">DHS</span>`
+      : `<span class="store-badge store-ali">Ali</span>`;
+    const tr = document.createElement('tr');
+    tr.innerHTML=`
+      <td class="mono" style="color:var(--muted);font-size:11px;">${idx+1}</td>
+      <td><div class="gpu-name" style="max-width:280px;">${c.name}</div></td>
+      <td>${bb}</td>
+      <td>${sb}</td>
+      <td class="mono" style="font-size:11px;color:var(--muted);">${c.socket}</td>
+      <td><div class="bar-wrap"><span class="mono" style="min-width:56px;color:var(--accent);">${c.cores}c/${c.threads}t</span><div class="bar-bg"><div class="bar-fill bar-cores" style="width:${corePct}%"></div></div></div></td>
+      <td><div class="bar-wrap"><span class="mono" style="min-width:48px;">${c.ghz} ГГц</span><div class="bar-bg"><div class="bar-fill bar-ghz" style="width:${ghzPct}%"></div></div></div></td>
+      <td class="mono">${c.tdp}W</td>
+      <td class="mono" style="color:#fff;font-weight:700;">${c.price}$</td>
+      <td class="mono" style="color:var(--muted);font-size:11px;display:none;">${c.pricePerCore}$</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function sortCpuTable(col){
+  if(cpuSortCol===col) cpuSortDir*=-1; else{cpuSortCol=col;cpuSortDir=1;}
+  doCpuSort(); renderCpuTable();
+  document.querySelectorAll('#sectionCpu th').forEach(th=>{
+    const c=+th.getAttribute('data-col');
+    const a=th.querySelector('.sa');
+    if(a) a.textContent=c===col?(cpuSortDir===1?' ↑':' ↓'):'';
+  });
+}
+
+function doCpuSort(){
+  const cm={0:c=>c.id,1:c=>c.name,2:c=>c.brand,3:c=>c.socket,4:c=>c.cores,5:c=>c.ghz,6:c=>c.tdp,7:c=>c.price,8:c=>c.pricePerCore,9:c=>c.store};
+  const fn=cm[cpuSortCol]||(c=>c.id);
+  cpuCurrentData.sort((a,b)=>{const va=fn(a),vb=fn(b);return va<vb?-1*cpuSortDir:va>vb?cpuSortDir:0;});
+}
+
+function resetCpuFilters(){
+  document.getElementById('cpuFilterBrand').value='all';
+  document.getElementById('cpuFilterSocket').value='all';
+  document.getElementById('cpuFilterSearch').value='';
+  document.getElementById('cpuFilterPrice').value=10000; document.getElementById('cpuPriceVal').textContent='10000$'; updateTrack(document.getElementById('cpuFilterPrice'),4,10000);
+  document.getElementById('cpuFilterTdp').value=360;     document.getElementById('cpuTdpVal').textContent='360W';     updateTrack(document.getElementById('cpuFilterTdp'),35,360);
+  document.getElementById('cpuFilterCores').value=1;     document.getElementById('cpuCoresVal').textContent='1';       updateTrack(document.getElementById('cpuFilterCores'),1,96);
+  setCpuStore('all'); cpuSortCol=-1; cpuSortDir=1;
+  document.querySelectorAll('#sectionCpu th .sa').forEach(el=>el.textContent='');
+}
+
+document.getElementById('cpuFilterPrice').addEventListener('input',function(){ document.getElementById('cpuPriceVal').textContent=this.value+'$'; updateTrack(this,4,10000); applyCpuFilters(); });
+document.getElementById('cpuFilterTdp').addEventListener('input',function(){   document.getElementById('cpuTdpVal').textContent=this.value+'W';   updateTrack(this,35,360);  applyCpuFilters(); });
+document.getElementById('cpuFilterCores').addEventListener('input',function(){ document.getElementById('cpuCoresVal').textContent=this.value;     updateTrack(this,1,96);    applyCpuFilters(); });
+document.getElementById('cpuFilterBrand').addEventListener('change', applyCpuFilters);
+document.getElementById('cpuFilterSocket').addEventListener('change', applyCpuFilters);
+document.getElementById('cpuFilterSearch').addEventListener('input', applyCpuFilters);
+
+updateTrack(document.getElementById('cpuFilterPrice'),4,10000);
+updateTrack(document.getElementById('cpuFilterTdp'),35,360);
+updateTrack(document.getElementById('cpuFilterCores'),1,96);
+applyCpuFilters();
+
+function switchTab(tab){
+  document.getElementById('sectionGpu').classList.toggle('active', tab==='gpu');
+  document.getElementById('sectionCpu').classList.toggle('active', tab==='cpu');
+  document.getElementById('tabGpu').classList.toggle('active', tab==='gpu');
+  document.getElementById('tabCpu').classList.toggle('active', tab==='cpu');
+}
 </script>
 </body>
 </html>
