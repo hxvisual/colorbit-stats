@@ -135,12 +135,30 @@
   .legend { display:flex; flex-wrap:wrap; gap:12px; padding:0 32px 24px; font-family:'Space Mono',monospace; font-size:10px; color:var(--muted); }
   .legend-item { display:flex; align-items:center; gap:5px; }
   /* NAV TABS */
-  .nav-tabs { display:flex; gap:0; padding:20px 32px 0; position:relative; z-index:1; }
-  .nav-tab { padding:9px 24px; font-family:'Space Mono',monospace; font-size:11px; text-transform:uppercase; letter-spacing:1px; cursor:pointer; border:1px solid var(--border); background:var(--surface2); color:var(--muted); transition:all 0.15s; border-bottom:none; }
-  .nav-tab:first-child { border-radius:6px 0 0 0; }
-  .nav-tab:last-child  { border-radius:0 6px 0 0; }
-  .nav-tab.active { background:var(--surface); color:#fff; border-color:var(--accent); border-bottom:1px solid var(--surface); position:relative; z-index:2; }
-  .nav-tab:not(.active):hover { color:var(--accent); border-color:var(--accent); }
+  .nav-tabs { display:flex; gap:6px; padding:24px 32px 20px; position:relative; z-index:1; flex-wrap:wrap; background:transparent; }
+  .nav-tab {
+    display:flex; align-items:center; gap:7px;
+    padding:9px 18px;
+    font-family:'Space Mono',monospace; font-size:11px; text-transform:uppercase; letter-spacing:0.8px;
+    cursor:pointer;
+    border:1px solid var(--border);
+    background:var(--surface2);
+    color:var(--muted);
+    border-radius:8px;
+    transition:all 0.18s;
+    white-space:nowrap;
+    user-select:none;
+  }
+  .nav-tab .tab-icon { font-size:14px; line-height:1; }
+  .nav-tab .tab-label { font-size:10px; }
+  .nav-tab:hover { color:#fff; border-color:rgba(0,229,255,0.4); background:var(--surface); }
+  .nav-tab.active {
+    background: linear-gradient(135deg, rgba(0,229,255,0.15), rgba(0,229,255,0.05));
+    color:#fff;
+    border-color:var(--accent);
+    box-shadow: 0 0 12px rgba(0,229,255,0.2), inset 0 1px 0 rgba(0,229,255,0.1);
+  }
+  .nav-tab.active .tab-icon { filter: drop-shadow(0 0 4px rgba(0,229,255,0.6)); }
   .section { display:none; }
   .section.active { display:block; }
   /* CPU badge */
@@ -151,6 +169,9 @@
   @media (max-width: 768px) {
     header, .controls, .table-wrap { padding-left: 16px; padding-right: 16px; }
     header { padding-top: 20px; }
+    .nav-tabs { padding: 16px 16px 12px; gap: 5px; }
+    .nav-tab { padding: 8px 12px; border-radius: 8px; flex: 1 1 calc(33% - 5px); text-align: center; justify-content: center; }
+    .nav-tab .tab-label { font-size: 9px; }
     .controls { gap: 8px; padding-top: 16px; }
     .filter-group { width: calc(50% - 4px); }
     .filter-group:last-child { width: 100%; }
@@ -173,6 +194,9 @@
     .gpu-name { max-width: 120px; font-size: 10px; }
     td { padding: 6px 6px; font-size: 11px; }
     th { padding: 7px 6px; font-size: 9px; }
+    .nav-tab { flex: 1 1 calc(50% - 5px); padding: 7px 8px; }
+    .nav-tab .tab-icon { font-size: 12px; }
+    .nav-tab .tab-label { font-size: 8px; }
   }
 </style>
 </head>
@@ -184,8 +208,12 @@
 </header>
 
 <div class="nav-tabs">
-  <div class="nav-tab active" id="tabGpu" onclick="switchTab('gpu')">🖥 Видеокарты</div>
-  <div class="nav-tab" id="tabCpu" onclick="switchTab('cpu')">⚙ Процессоры</div>
+  <div class="nav-tab active" id="tabGpu" onclick="switchTab('gpu')"><span class="tab-icon">🖥</span><span class="tab-label">Видеокарты</span></div>
+  <div class="nav-tab" id="tabCpu" onclick="switchTab('cpu')"><span class="tab-icon">⚙</span><span class="tab-label">Процессоры</span></div>
+  <div class="nav-tab" id="tabMobo" onclick="switchTab('mobo')"><span class="tab-icon">🔌</span><span class="tab-label">Мат. платы</span></div>
+  <div class="nav-tab" id="tabRam" onclick="switchTab('ram')"><span class="tab-icon">💾</span><span class="tab-label">Память</span></div>
+  <div class="nav-tab" id="tabPsu" onclick="switchTab('psu')"><span class="tab-icon">⚡</span><span class="tab-label">Блоки питания</span></div>
+  <div class="nav-tab" id="tabFrame" onclick="switchTab('frame')"><span class="tab-icon">🏗</span><span class="tab-label">Каркасы</span></div>
 </div>
 
 <div id="sectionGpu" class="section active">
@@ -333,6 +361,292 @@
 </div>
 
 </div><!-- /sectionCpu -->
+
+<!-- MOBO SECTION -->
+<div id="sectionMobo" class="section">
+
+<div class="controls">
+  <div class="filter-group">
+    <label>Магазин</label>
+    <div class="store-toggle">
+      <button class="store-btn active-all" id="moboSAll" onclick="setMoboStore('all')">Все</button>
+      <button class="store-btn" id="moboSDhs" onclick="setMoboStore('dhs')">DHS</button>
+      <button class="store-btn" id="moboSAli" onclick="setMoboStore('ali')">Ali</button>
+    </div>
+  </div>
+  <div class="filter-group">
+    <label>Сокет</label>
+    <select id="moboFilterSocket"><option value="all">Все</option></select>
+  </div>
+  <div class="filter-group">
+    <label>DDR</label>
+    <select id="moboFilterDdr">
+      <option value="all">Все</option>
+      <option value="DDR3">DDR3</option>
+      <option value="DDR4">DDR4</option>
+      <option value="DDR5">DDR5</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <label>Процессоров</label>
+    <select id="moboFilterCpuCount">
+      <option value="all">Все</option>
+      <option value="1">1</option>
+      <option value="2">2</option>
+      <option value="4">4</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <label>Макс. цена ($)</label>
+    <div class="filter-row">
+      <input type="range" id="moboFilterPrice" min="25" max="2734" value="2734" step="1">
+      <span class="range-val" id="moboPriceVal">2734$</span>
+    </div>
+  </div>
+  <div class="filter-group">
+    <label>Макс. TDP (W)</label>
+    <div class="filter-row">
+      <input type="range" id="moboFilterTdp" min="46" max="800" value="800" step="1">
+      <span class="range-val" id="moboTdpVal">800W</span>
+    </div>
+  </div>
+  <div class="filter-group">
+    <label>Мин. слотов RAM</label>
+    <div class="filter-row">
+      <input type="range" id="moboFilterSlots" min="2" max="32" value="2" step="2">
+      <span class="range-val" id="moboSlotsVal">2</span>
+    </div>
+  </div>
+  <div class="filter-group">
+    <label>Поиск</label>
+    <input type="text" id="moboFilterSearch" placeholder="ASUS, GIGABYTE, Z690...">
+  </div>
+  <button class="btn btn-outline" onclick="resetMoboFilters()">Сброс</button>
+</div>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr>
+      <th onclick="sortMoboTable(0)" data-col="0">#<span class="sa"></span></th>
+      <th onclick="sortMoboTable(1)" data-col="1">Материнская плата<span class="sa"></span></th>
+      <th onclick="sortMoboTable(9)" data-col="9">Магазин<span class="sa"></span></th>
+      <th onclick="sortMoboTable(2)" data-col="2">Сокет<span class="sa"></span></th>
+      <th onclick="sortMoboTable(3)" data-col="3">CPU<span class="sa"></span></th>
+      <th onclick="sortMoboTable(4)" data-col="4">TDP<span class="sa"></span></th>
+      <th onclick="sortMoboTable(5)" data-col="5">DDR<span class="sa"></span></th>
+      <th onclick="sortMoboTable(6)" data-col="6">Слоты RAM<span class="sa"></span></th>
+      <th onclick="sortMoboTable(7)" data-col="7">Каналы<span class="sa"></span></th>
+      <th onclick="sortMoboTable(8)" data-col="8">Цена $<span class="sa"></span></th>
+    </tr>
+  </thead>
+  <tbody id="moboBody"></tbody>
+</table>
+</div>
+
+</div><!-- /sectionMobo -->
+
+<!-- RAM SECTION -->
+<div id="sectionRam" class="section">
+
+<div class="controls">
+  <div class="filter-group">
+    <label>Магазин</label>
+    <div class="store-toggle">
+      <button class="store-btn active-all" id="ramSAll" onclick="setRamStore('all')">Все</button>
+      <button class="store-btn" id="ramSDhs" onclick="setRamStore('dhs')">DHS</button>
+      <button class="store-btn" id="ramSAli" onclick="setRamStore('ali')">Ali</button>
+    </div>
+  </div>
+  <div class="filter-group">
+    <label>DDR</label>
+    <select id="ramFilterDdr">
+      <option value="all">Все</option>
+      <option value="DDR3">DDR3</option>
+      <option value="DDR4">DDR4</option>
+      <option value="DDR5">DDR5</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <label>Мин. объём (ГБ)</label>
+    <div class="filter-row">
+      <input type="range" id="ramFilterCap" min="2" max="256" value="2" step="1">
+      <span class="range-val" id="ramCapVal">2 ГБ</span>
+    </div>
+  </div>
+  <div class="filter-group">
+    <label>Мин. частота (МГц)</label>
+    <div class="filter-row">
+      <input type="range" id="ramFilterMhz" min="1333" max="8000" value="1333" step="1">
+      <span class="range-val" id="ramMhzVal">1333</span>
+    </div>
+  </div>
+  <div class="filter-group">
+    <label>Макс. цена ($)</label>
+    <div class="filter-row">
+      <input type="range" id="ramFilterPrice" min="4" max="1399" value="1399" step="1">
+      <span class="range-val" id="ramPriceVal">1399$</span>
+    </div>
+  </div>
+  <div class="filter-group">
+    <label>Кол-во планок</label>
+    <select id="ramFilterSticks">
+      <option value="all">Все</option>
+      <option value="1">1 шт</option>
+      <option value="2">2 шт</option>
+      <option value="4">4 шт</option>
+      <option value="8">8 шт</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <label>Поиск</label>
+    <input type="text" id="ramFilterSearch" placeholder="Kingston, Corsair, DDR5...">
+  </div>
+  <button class="btn btn-outline" onclick="resetRamFilters()">Сброс</button>
+</div>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr>
+      <th onclick="sortRamTable(0)" data-col="0">#<span class="sa"></span></th>
+      <th onclick="sortRamTable(1)" data-col="1">Название<span class="sa"></span></th>
+      <th onclick="sortRamTable(9)" data-col="9">Магазин<span class="sa"></span></th>
+      <th onclick="sortRamTable(2)" data-col="2">DDR<span class="sa"></span></th>
+      <th onclick="sortRamTable(3)" data-col="3">Объём<span class="sa"></span></th>
+      <th onclick="sortRamTable(4)" data-col="4">Планка<span class="sa"></span></th>
+      <th onclick="sortRamTable(5)" data-col="5">Кол-во<span class="sa"></span></th>
+      <th onclick="sortRamTable(6)" data-col="6">Частота<span class="sa"></span></th>
+      <th onclick="sortRamTable(7)" data-col="7">TDP<span class="sa"></span></th>
+      <th onclick="sortRamTable(8)" data-col="8">Цена $<span class="sa"></span></th>
+    </tr>
+  </thead>
+  <tbody id="ramBody"></tbody>
+</table>
+</div>
+
+</div><!-- /sectionRam -->
+
+<!-- PSU SECTION -->
+<div id="sectionPsu" class="section">
+
+<div class="controls">
+  <div class="filter-group">
+    <label>Магазин</label>
+    <div class="store-toggle">
+      <button class="store-btn active-all" id="psuSAll" onclick="setPsuStore('all')">Все</button>
+      <button class="store-btn" id="psuSDhs" onclick="setPsuStore('dhs')">DHS</button>
+      <button class="store-btn" id="psuSAli" onclick="setPsuStore('ali')">Ali</button>
+    </div>
+  </div>
+  <div class="filter-group">
+    <label>Сертификат</label>
+    <select id="psuFilterCert">
+      <option value="all">Все</option>
+      <option value="Без сертификата">Без сертификата</option>
+      <option value="80 PLUS Bronze">Bronze</option>
+      <option value="80 PLUS Gold">Gold</option>
+      <option value="80 PLUS Platinum">Platinum</option>
+      <option value="80 PLUS Titanium">Titanium</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <label>Мин. мощность (Вт)</label>
+    <div class="filter-row">
+      <input type="range" id="psuFilterWatt" min="250" max="12000" value="250" step="1">
+      <span class="range-val" id="psuWattVal">250 Вт</span>
+    </div>
+  </div>
+  <div class="filter-group">
+    <label>Макс. цена ($)</label>
+    <div class="filter-row">
+      <input type="range" id="psuFilterPrice" min="14" max="3659" value="3659" step="1">
+      <span class="range-val" id="psuPriceVal">3659$</span>
+    </div>
+  </div>
+  <div class="filter-group">
+    <label>Поиск</label>
+    <input type="text" id="psuFilterSearch" placeholder="Corsair, Seasonic, Gold...">
+  </div>
+  <button class="btn btn-outline" onclick="resetPsuFilters()">Сброс</button>
+</div>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr>
+      <th onclick="sortPsuTable(0)" data-col="0">#<span class="sa"></span></th>
+      <th onclick="sortPsuTable(1)" data-col="1">Название<span class="sa"></span></th>
+      <th onclick="sortPsuTable(5)" data-col="5">Магазин<span class="sa"></span></th>
+      <th onclick="sortPsuTable(2)" data-col="2">Мощность<span class="sa"></span></th>
+      <th onclick="sortPsuTable(3)" data-col="3">Сертификат<span class="sa"></span></th>
+      <th onclick="sortPsuTable(4)" data-col="4">Цена $<span class="sa"></span></th>
+    </tr>
+  </thead>
+  <tbody id="psuBody"></tbody>
+</table>
+</div>
+
+</div><!-- /sectionPsu -->
+
+<!-- FRAME SECTION -->
+<div id="sectionFrame" class="section">
+
+<div class="controls">
+  <div class="filter-group">
+    <label>Мин. видеокарт</label>
+    <div class="filter-row">
+      <input type="range" id="frameFilterGpu" min="4" max="24" value="4" step="1">
+      <span class="range-val" id="frameGpuVal">4</span>
+    </div>
+  </div>
+  <div class="filter-group">
+    <label>БП</label>
+    <select id="frameFilterPsu">
+      <option value="all">Все</option>
+      <option value="1">1 БП</option>
+      <option value="2">2 БП</option>
+      <option value="3">3 БП</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <label>Материал</label>
+    <select id="frameFilterMat">
+      <option value="all">Все</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <label>Макс. цена ($)</label>
+    <div class="filter-row">
+      <input type="range" id="frameFilterPrice" min="25" max="239" value="239" step="1">
+      <span class="range-val" id="framePriceVal">239$</span>
+    </div>
+  </div>
+  <div class="filter-group">
+    <label>Поиск</label>
+    <input type="text" id="frameFilterSearch" placeholder="Гертруда, Premium...">
+  </div>
+  <button class="btn btn-outline" onclick="resetFrameFilters()">Сброс</button>
+</div>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr>
+      <th onclick="sortFrameTable(0)" data-col="0">#<span class="sa"></span></th>
+      <th onclick="sortFrameTable(1)" data-col="1">Название<span class="sa"></span></th>
+      <th onclick="sortFrameTable(2)" data-col="2">Видеокарт<span class="sa"></span></th>
+      <th onclick="sortFrameTable(3)" data-col="3">БП<span class="sa"></span></th>
+      <th onclick="sortFrameTable(4)" data-col="4">Материал<span class="sa"></span></th>
+      <th onclick="sortFrameTable(5)" data-col="5">Тем-ра пл. (°C)<span class="sa"></span></th>
+      <th onclick="sortFrameTable(6)" data-col="6">Цена $<span class="sa"></span></th>
+    </tr>
+  </thead>
+  <tbody id="frameBody"></tbody>
+</table>
+</div>
+
+</div><!-- /sectionFrame -->
 
 <script>
 const gpus = [
@@ -760,12 +1074,643 @@ updateTrack(document.getElementById('cpuFilterTdp'),35,360);
 updateTrack(document.getElementById('cpuFilterCores'),1,96);
 applyCpuFilters();
 
+const ddrColors = {DDR3:'rgba(255,215,0,0.15)', DDR4:'rgba(0,229,255,0.12)', DDR5:'rgba(0,255,136,0.15)'};
+const ddrTextColors = {DDR3:'var(--gold)', DDR4:'var(--accent)', DDR5:'var(--green)'};
+const ddrBorders = {DDR3:'rgba(255,215,0,0.35)', DDR4:'rgba(0,229,255,0.3)', DDR5:'rgba(0,255,136,0.35)'};
+
 function switchTab(tab){
-  document.getElementById('sectionGpu').classList.toggle('active', tab==='gpu');
-  document.getElementById('sectionCpu').classList.toggle('active', tab==='cpu');
-  document.getElementById('tabGpu').classList.toggle('active', tab==='gpu');
-  document.getElementById('tabCpu').classList.toggle('active', tab==='cpu');
+  ['gpu','cpu','mobo','ram','psu','frame'].forEach(t=>{
+    document.getElementById('section'+t.charAt(0).toUpperCase()+t.slice(1)).classList.toggle('active', tab===t);
+    document.getElementById('tab'+t.charAt(0).toUpperCase()+t.slice(1)).classList.toggle('active', tab===t);
+  });
 }
+
+// ========== RAM SECTION ==========
+const rams = [
+  // AliExpress
+  {id:1,  name:"LDYN PC RAM",                              ddr:"DDR3", cap:2,   stick:2,   count:1, mhz:1333, tdp:7,  price:4,    store:"ali"},
+  {id:2,  name:"AiteFeir Flight",                          ddr:"DDR3", cap:4,   stick:4,   count:1, mhz:1333, tdp:4,  price:12,   store:"ali"},
+  {id:3,  name:"JAZER Snake",                              ddr:"DDR3", cap:4,   stick:2,   count:2, mhz:1600, tdp:4,  price:14,   store:"ali"},
+  {id:4,  name:"SZMZ Memoria",                             ddr:"DDR3", cap:8,   stick:4,   count:2, mhz:1600, tdp:8,  price:20,   store:"ali"},
+  {id:5,  name:"KingSpec Heatsink",                        ddr:"DDR4", cap:4,   stick:4,   count:1, mhz:2666, tdp:7,  price:21,   store:"ali"},
+  {id:6,  name:"G.SKILL Ripjaws X",                        ddr:"DDR3", cap:8,   stick:8,   count:1, mhz:1600, tdp:9,  price:24,   store:"ali"},
+  {id:7,  name:"Kllisre Dream",                            ddr:"DDR4", cap:8,   stick:4,   count:2, mhz:2666, tdp:6,  price:37,   store:"ali"},
+  {id:8,  name:"HyperX Fury Blue",                         ddr:"DDR3", cap:16,  stick:8,   count:2, mhz:1600, tdp:5,  price:48,   store:"ali"},
+  {id:9,  name:"HUANANZHI Meme",                           ddr:"DDR4", cap:8,   stick:8,   count:1, mhz:2400, tdp:7,  price:62,   store:"ali"},
+  {id:10, name:"Crucial CT32G48C40U5",                     ddr:"DDR5", cap:8,   stick:8,   count:1, mhz:4866, tdp:8,  price:75,   store:"ali"},
+  {id:11, name:"Pccooler BCborder",                        ddr:"DDR4", cap:16,  stick:16,  count:1, mhz:2666, tdp:6,  price:87,   store:"ali"},
+  {id:12, name:"Kllisre Серверная память",                 ddr:"DDR3", cap:32,  stick:32,  count:1, mhz:1333, tdp:10, price:92,   store:"ali"},
+  {id:13, name:"Netac Mystik",                             ddr:"DDR4", cap:16,  stick:8,   count:2, mhz:3200, tdp:3,  price:99,   store:"ali"},
+  {id:14, name:"Lenovo RGB Series",                        ddr:"DDR4", cap:16,  stick:8,   count:2, mhz:3200, tdp:4,  price:111,  store:"ali"},
+  {id:15, name:"JUHOR Reyage V",                           ddr:"DDR5", cap:16,  stick:8,   count:2, mhz:5600, tdp:6,  price:115,  store:"ali"},
+  {id:16, name:"Crucial Ballistix",                        ddr:"DDR4", cap:16,  stick:8,   count:2, mhz:3600, tdp:4,  price:120,  store:"ali"},
+  {id:17, name:"Corsair Vengeance",                        ddr:"DDR5", cap:16,  stick:16,  count:1, mhz:5200, tdp:5,  price:153,  store:"ali"},
+  {id:18, name:"Netac Shadow II Series",                   ddr:"DDR4", cap:32,  stick:16,  count:2, mhz:3200, tdp:3,  price:174,  store:"ali"},
+  {id:19, name:"JAZER Snake-U",                            ddr:"DDR5", cap:32,  stick:16,  count:2, mhz:5600, tdp:10, price:222,  store:"ali"},
+  {id:20, name:"Kingston FURY Beast",                      ddr:"DDR5", cap:32,  stick:32,  count:1, mhz:5600, tdp:6,  price:269,  store:"ali"},
+  {id:21, name:"CORSAIR Dominator Platinum",               ddr:"DDR5", cap:64,  stick:32,  count:2, mhz:5200, tdp:7,  price:362,  store:"ali"},
+  {id:22, name:"Micron [MTA72ASS16G72LZ-3G2]",             ddr:"DDR4", cap:128, stick:128, count:1, mhz:3200, tdp:8,  price:1399, store:"ali"},
+  // DHS
+  {id:23, name:"Goodram [GR1333D364L9/2G]",                ddr:"DDR3", cap:2,   stick:2,   count:1, mhz:1333, tdp:6,  price:10,   store:"dhs"},
+  {id:24, name:"Kingston ValueRAM",                        ddr:"DDR4", cap:4,   stick:4,   count:1, mhz:2133, tdp:3,  price:19,   store:"dhs"},
+  {id:25, name:"AMD Radeon R7 Performance Series",         ddr:"DDR4", cap:4,   stick:4,   count:1, mhz:2666, tdp:3,  price:25,   store:"dhs"},
+  {id:26, name:"Kingston FURY Beast Black 4GB",            ddr:"DDR4", cap:4,   stick:4,   count:1, mhz:3200, tdp:4,  price:28,   store:"dhs"},
+  {id:27, name:"Crucial [CT8G4DFS824A]",                   ddr:"DDR4", cap:8,   stick:8,   count:1, mhz:2400, tdp:3,  price:36,   store:"dhs"},
+  {id:28, name:"Patriot Viper Elite II 8GB",               ddr:"DDR4", cap:8,   stick:4,   count:2, mhz:2666, tdp:3,  price:38,   store:"dhs"},
+  {id:29, name:"Crucial Ballistix RGB Red 8GB",            ddr:"DDR4", cap:8,   stick:8,   count:1, mhz:3000, tdp:4,  price:45,   store:"dhs"},
+  {id:30, name:"ADATA XPG Hunter 8GB",                     ddr:"DDR5", cap:8,   stick:8,   count:1, mhz:5199, tdp:7,  price:45,   store:"dhs"},
+  {id:31, name:"Patriot Viper 4 Blackout 8GB",             ddr:"DDR4", cap:8,   stick:4,   count:2, mhz:3200, tdp:4,  price:46,   store:"dhs"},
+  {id:32, name:"AMD Radeon R7 Performance Series 16GB",    ddr:"DDR4", cap:16,  stick:8,   count:2, mhz:2666, tdp:3,  price:57,   store:"dhs"},
+  {id:33, name:"Patriot Viper Steel 16GB",                 ddr:"DDR4", cap:16,  stick:16,  count:1, mhz:3000, tdp:4,  price:58,   store:"dhs"},
+  {id:34, name:"Kingston FURY Beast Black 8GB DDR5",       ddr:"DDR5", cap:8,   stick:8,   count:1, mhz:5600, tdp:7,  price:60,   store:"dhs"},
+  {id:35, name:"Kingston FURY Beast RGB Special Edition",  ddr:"DDR4", cap:8,   stick:8,   count:1, mhz:3600, tdp:5,  price:63,   store:"dhs"},
+  {id:36, name:"G.Skill SNIPER X 16GB",                    ddr:"DDR4", cap:16,  stick:8,   count:2, mhz:3200, tdp:4,  price:66,   store:"dhs"},
+  {id:37, name:"ADATA XPG Spectrix D45G RGB 16GB",         ddr:"DDR4", cap:16,  stick:16,  count:1, mhz:3600, tdp:5,  price:66,   store:"dhs"},
+  {id:38, name:"Kingston FURY Beast Black RGB 8GB",        ddr:"DDR5", cap:8,   stick:8,   count:1, mhz:6000, tdp:8,  price:76,   store:"dhs"},
+  {id:39, name:"Kingston FURY Beast Black RGB 16GB",       ddr:"DDR4", cap:16,  stick:8,   count:2, mhz:3733, tdp:6,  price:78,   store:"dhs"},
+  {id:40, name:"Patriot Viper Elite II 16GB",              ddr:"DDR4", cap:16,  stick:16,  count:1, mhz:4000, tdp:6,  price:78,   store:"dhs"},
+  {id:41, name:"Neo Forza ENCKE",                          ddr:"DDR4", cap:8,   stick:8,   count:1, mhz:4400, tdp:6,  price:82,   store:"dhs"},
+  {id:42, name:"ADATA XPG Lancer DDR5 8GB",                ddr:"DDR5", cap:16,  stick:8,   count:2, mhz:5200, tdp:7,  price:93,   store:"dhs"},
+  {id:43, name:"Kingston FURY Beast Black DDR5 16GB",      ddr:"DDR5", cap:16,  stick:16,  count:1, mhz:5600, tdp:7,  price:105,  store:"dhs"},
+  {id:44, name:"Patriot Viper Venom DDR5 16GB",            ddr:"DDR5", cap:16,  stick:8,   count:2, mhz:5600, tdp:7,  price:110,  store:"dhs"},
+  {id:45, name:"Kingston ValueRAM 32GB",                   ddr:"DDR4", cap:32,  stick:32,  count:1, mhz:3200, tdp:4,  price:113,  store:"dhs"},
+  {id:46, name:"G.Skill RIPJAWS V 32GB",                   ddr:"DDR4", cap:32,  stick:16,  count:2, mhz:3200, tdp:4,  price:114,  store:"dhs"},
+  {id:47, name:"Kingston FURY Renegade RGB 32GB",          ddr:"DDR4", cap:32,  stick:32,  count:1, mhz:3600, tdp:5,  price:131,  store:"dhs"},
+  {id:48, name:"Kingston FURY Beast Black RGB DDR5 16GB",  ddr:"DDR5", cap:16,  stick:8,   count:2, mhz:6000, tdp:7,  price:155,  store:"dhs"},
+  {id:49, name:"Kingston FURY Renegade Silver RGB DDR5 16GB", ddr:"DDR5", cap:16, stick:16, count:1, mhz:6400, tdp:8, price:183,  store:"dhs"},
+  {id:50, name:"Kingston FURY Beast Black DDR5 32GB",      ddr:"DDR5", cap:32,  stick:32,  count:1, mhz:5200, tdp:7,  price:188,  store:"dhs"},
+  {id:51, name:"Corsair Vengeance RGB RS 32GB",            ddr:"DDR4", cap:32,  stick:16,  count:2, mhz:3600, tdp:5,  price:194,  store:"dhs"},
+  {id:52, name:"Kingston FURY Beast Black RGB DDR5 32GB",  ddr:"DDR5", cap:32,  stick:32,  count:1, mhz:5600, tdp:7,  price:208,  store:"dhs"},
+  {id:53, name:"ADATA XPG Lancer RGB DDR5 16GB",           ddr:"DDR5", cap:16,  stick:16,  count:1, mhz:7200, tdp:8,  price:233,  store:"dhs"},
+  {id:54, name:"Kingston FURY Beast Black RGB 32GB DDR5",  ddr:"DDR5", cap:32,  stick:32,  count:1, mhz:6000, tdp:7,  price:233,  store:"dhs"},
+  {id:55, name:"Kingston FURY Beast Black 64GB",           ddr:"DDR4", cap:64,  stick:32,  count:2, mhz:3200, tdp:4,  price:238,  store:"dhs"},
+  {id:56, name:"ADATA XPG Spectrix D45G RGB 64GB",         ddr:"DDR4", cap:64,  stick:32,  count:2, mhz:3600, tdp:5,  price:250,  store:"dhs"},
+  {id:57, name:"G.Skill TRIDENT Z RGB 16GB",               ddr:"DDR4", cap:16,  stick:8,   count:2, mhz:4600, tdp:6,  price:291,  store:"dhs"},
+  {id:58, name:"Patriot Viper Venom RGB DDR5 32GB",        ddr:"DDR5", cap:32,  stick:16,  count:2, mhz:6400, tdp:8,  price:333,  store:"dhs"},
+  {id:59, name:"ADATA XPG Lancer RGB DDR5 32GB",           ddr:"DDR5", cap:32,  stick:16,  count:2, mhz:7200, tdp:8,  price:383,  store:"dhs"},
+  {id:60, name:"G.Skill Trident Z Royal 32GB",             ddr:"DDR4", cap:32,  stick:16,  count:2, mhz:4800, tdp:6,  price:396,  store:"dhs"},
+  {id:61, name:"Kingston FURY Renegade RGB 128GB",         ddr:"DDR4", cap:128, stick:32,  count:4, mhz:3200, tdp:4,  price:504,  store:"dhs"},
+  {id:62, name:"G.Skill TRIDENT Z Neo RGB DDR5 64GB",      ddr:"DDR5", cap:64,  stick:32,  count:2, mhz:6000, tdp:7,  price:550,  store:"dhs"},
+  {id:63, name:"G.Skill TRIDENT Z Neo RGB 128GB",          ddr:"DDR4", cap:128, stick:32,  count:4, mhz:3600, tdp:5,  price:604,  store:"dhs"},
+  {id:64, name:"G.Skill Trident Z Royal 64GB",             ddr:"DDR4", cap:64,  stick:32,  count:2, mhz:4600, tdp:6,  price:666,  store:"dhs"},
+  {id:65, name:"G.Skill Trident Z5 RGB DDR5 32GB",         ddr:"DDR5", cap:32,  stick:16,  count:2, mhz:8000, tdp:8,  price:699,  store:"dhs"},
+  {id:66, name:"Kingston FURY Renegade RGB 256GB",         ddr:"DDR4", cap:256, stick:32,  count:8, mhz:3200, tdp:4,  price:999,  store:"dhs"},
+];
+
+let ramCurrentData=[...rams], ramSortCol=-1, ramSortDir=1, ramStoreFilter='all';
+const maxRamCap = Math.max(...rams.map(r=>r.cap));
+const maxRamMhz = Math.max(...rams.map(r=>r.mhz));
+
+function setRamStore(s){
+  ramStoreFilter=s;
+  document.getElementById('ramSAll').className='store-btn'+(s==='all'?' active-all':'');
+  document.getElementById('ramSDhs').className='store-btn'+(s==='dhs'?' active-dhs':'');
+  document.getElementById('ramSAli').className='store-btn'+(s==='ali'?' active-ali':'');
+  applyRamFilters();
+}
+
+function applyRamFilters(){
+  const ddr    = document.getElementById('ramFilterDdr').value;
+  const cap    = +document.getElementById('ramFilterCap').value;
+  const mhz    = +document.getElementById('ramFilterMhz').value;
+  const price  = +document.getElementById('ramFilterPrice').value;
+  const sticks = document.getElementById('ramFilterSticks').value;
+  const search = document.getElementById('ramFilterSearch').value.toLowerCase().trim();
+  ramCurrentData = rams.filter(r=>{
+    if(ramStoreFilter!=='all' && r.store!==ramStoreFilter) return false;
+    if(ddr!=='all' && r.ddr!==ddr) return false;
+    if(r.cap<cap) return false;
+    if(r.mhz<mhz) return false;
+    if(r.price>price) return false;
+    if(sticks!=='all' && r.count!==+sticks) return false;
+    if(search && !r.name.toLowerCase().includes(search)) return false;
+    return true;
+  });
+  if(ramSortCol>=0) doRamSort();
+  renderRamTable();
+}
+
+function renderRamTable(){
+  const tbody = document.getElementById('ramBody');
+  tbody.innerHTML='';
+  if(!ramCurrentData.length){
+    tbody.innerHTML=`<tr><td colspan="10" style="text-align:center;padding:32px;color:var(--muted);font-family:'Space Mono',monospace;font-size:12px;">Нет данных по фильтрам</td></tr>`;
+    return;
+  }
+  ramCurrentData.forEach((r,idx)=>{
+    const sb = r.store==='dhs'
+      ? `<span class="store-badge store-dhs">DHS</span>`
+      : `<span class="store-badge store-ali">Ali</span>`;
+    const ddrBadge = `<span class="badge" style="background:${ddrColors[r.ddr]};color:${ddrTextColors[r.ddr]};border:1px solid ${ddrBorders[r.ddr]}">${r.ddr}</span>`;
+    const capPct = (r.cap/maxRamCap*100).toFixed(1);
+    const mhzPct = (r.mhz/maxRamMhz*100).toFixed(1);
+    const tr = document.createElement('tr');
+    tr.innerHTML=`
+      <td class="mono" style="color:var(--muted);font-size:11px;">${idx+1}</td>
+      <td><div class="gpu-name" style="max-width:300px;">${r.name}</div></td>
+      <td>${sb}</td>
+      <td>${ddrBadge}</td>
+      <td><div class="bar-wrap"><span class="mono" style="min-width:52px;color:var(--accent);">${r.cap} ГБ</span><div class="bar-bg"><div class="bar-fill bar-cores" style="width:${capPct}%"></div></div></div></td>
+      <td class="mono" style="color:var(--muted);font-size:11px;">${r.stick} ГБ</td>
+      <td class="mono" style="color:var(--muted);font-size:11px;">${r.count} шт</td>
+      <td><div class="bar-wrap"><span class="mono" style="min-width:52px;">${r.mhz}</span><div class="bar-bg"><div class="bar-fill bar-ghz" style="width:${mhzPct}%"></div></div></div></td>
+      <td class="mono">${r.tdp}W</td>
+      <td class="mono" style="color:#fff;font-weight:700;">${r.price}$</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function sortRamTable(col){
+  if(ramSortCol===col) ramSortDir*=-1; else{ramSortCol=col;ramSortDir=1;}
+  doRamSort(); renderRamTable();
+  document.querySelectorAll('#sectionRam th').forEach(th=>{
+    const c=+th.getAttribute('data-col');
+    const a=th.querySelector('.sa');
+    if(a) a.textContent=c===col?(ramSortDir===1?' ↑':' ↓'):'';
+  });
+}
+
+function doRamSort(){
+  const cm={0:r=>r.id,1:r=>r.name,2:r=>r.ddr,3:r=>r.cap,4:r=>r.stick,5:r=>r.count,6:r=>r.mhz,7:r=>r.tdp,8:r=>r.price,9:r=>r.store};
+  const fn=cm[ramSortCol]||(r=>r.id);
+  ramCurrentData.sort((a,b)=>{const va=fn(a),vb=fn(b);return va<vb?-1*ramSortDir:va>vb?ramSortDir:0;});
+}
+
+function resetRamFilters(){
+  document.getElementById('ramFilterDdr').value='all';
+  document.getElementById('ramFilterSticks').value='all';
+  document.getElementById('ramFilterSearch').value='';
+  document.getElementById('ramFilterCap').value=2;    document.getElementById('ramCapVal').textContent='2 ГБ';   updateTrack(document.getElementById('ramFilterCap'),2,256);
+  document.getElementById('ramFilterMhz').value=1333; document.getElementById('ramMhzVal').textContent='1333';   updateTrack(document.getElementById('ramFilterMhz'),1333,8000);
+  document.getElementById('ramFilterPrice').value=1399; document.getElementById('ramPriceVal').textContent='1399$'; updateTrack(document.getElementById('ramFilterPrice'),4,1399);
+  setRamStore('all'); ramSortCol=-1; ramSortDir=1;
+  document.querySelectorAll('#sectionRam th .sa').forEach(el=>el.textContent='');
+}
+
+document.getElementById('ramFilterCap').addEventListener('input',function(){   document.getElementById('ramCapVal').textContent=this.value+' ГБ'; updateTrack(this,2,256);    applyRamFilters(); });
+document.getElementById('ramFilterMhz').addEventListener('input',function(){   document.getElementById('ramMhzVal').textContent=this.value;       updateTrack(this,1333,8000); applyRamFilters(); });
+document.getElementById('ramFilterPrice').addEventListener('input',function(){ document.getElementById('ramPriceVal').textContent=this.value+'$'; updateTrack(this,4,1399);   applyRamFilters(); });
+document.getElementById('ramFilterDdr').addEventListener('change', applyRamFilters);
+document.getElementById('ramFilterSticks').addEventListener('change', applyRamFilters);
+document.getElementById('ramFilterSearch').addEventListener('input', applyRamFilters);
+
+updateTrack(document.getElementById('ramFilterCap'),2,256);
+updateTrack(document.getElementById('ramFilterMhz'),1333,8000);
+updateTrack(document.getElementById('ramFilterPrice'),4,1399);
+applyRamFilters();
+
+// ========== MOBO SECTION ==========
+const mobos = [
+  // AliExpress
+  {id:1,  name:"GIGABYTE GA-G41M-ES2L",                  socket:"LGA 775",    cpuCount:1, tdp:75,  ddr:"DDR3", slots:2,  channels:2,  price:25,   store:"ali"},
+  {id:2,  name:"ASUS P5G41T-M LX",                       socket:"LGA 775",    cpuCount:1, tdp:95,  ddr:"DDR3", slots:2,  channels:2,  price:35,   store:"ali"},
+  {id:3,  name:"Asus M5A78L-M LX3 PLUS",                 socket:"AM3+",       cpuCount:1, tdp:75,  ddr:"DDR3", slots:2,  channels:2,  price:39,   store:"ali"},
+  {id:4,  name:"ASUS M4N68T",                             socket:"AM3",        cpuCount:1, tdp:70,  ddr:"DDR3", slots:4,  channels:2,  price:43,   store:"ali"},
+  {id:5,  name:"JINGSHA X58M 2.0",                        socket:"LGA 1366",   cpuCount:1, tdp:120, ddr:"DDR3", slots:2,  channels:2,  price:52,   store:"ali"},
+  {id:6,  name:"GIGABYTE GA-MA770T-UD3P",                 socket:"AM3",        cpuCount:1, tdp:50,  ddr:"DDR3", slots:4,  channels:2,  price:55,   store:"ali"},
+  {id:7,  name:"HUANANZHI M PRO",                         socket:"LGA 2011-3", cpuCount:1, tdp:120, ddr:"DDR3", slots:4,  channels:2,  price:75,   store:"ali"},
+  {id:8,  name:"GIGABYTE GA-970A-DS3P",                   socket:"AM3+",       cpuCount:1, tdp:130, ddr:"DDR3", slots:4,  channels:2,  price:79,   store:"ali"},
+  {id:9,  name:"MACHINIST E5 RS9",                        socket:"LGA 2011",   cpuCount:1, tdp:110, ddr:"DDR4", slots:4,  channels:4,  price:90,   store:"ali"},
+  {id:10, name:"JINGSHA X58-DUAL",                        socket:"LGA 1366",   cpuCount:2, tdp:240, ddr:"DDR3", slots:4,  channels:2,  price:129,  store:"ali"},
+  {id:11, name:"HUANANZHI F8D",                           socket:"LGA 2011-3", cpuCount:2, tdp:260, ddr:"DDR3", slots:8,  channels:2,  price:200,  store:"ali"},
+  {id:12, name:"HUANANZHI X99-F8 GAMING",                 socket:"LGA 2011",   cpuCount:1, tdp:150, ddr:"DDR4", slots:8,  channels:4,  price:209,  store:"ali"},
+  {id:13, name:"MACHINIST X99-D8-MAX",                    socket:"LGA 2011",   cpuCount:2, tdp:295, ddr:"DDR4", slots:8,  channels:8,  price:379,  store:"ali"},
+  {id:14, name:"SuperMicro H12SSL-I",                     socket:"SP3",        cpuCount:1, tdp:300, ddr:"DDR4", slots:8,  channels:8,  price:685,  store:"ali"},
+  {id:15, name:"Supermicro H11DSi-NT",                    socket:"SP3",        cpuCount:2, tdp:590, ddr:"DDR4", slots:16, channels:8,  price:1135, store:"ali"},
+  {id:16, name:"ASRock GENOAD24QM3-2L2T/BCM",             socket:"SP5",        cpuCount:1, tdp:400, ddr:"DDR5", slots:24, channels:12, price:1602, store:"ali"},
+  {id:17, name:"SuperMicro MBD-X10QBL-4",                 socket:"LGA 2011-3", cpuCount:4, tdp:580, ddr:"DDR4", slots:32, channels:4,  price:1799, store:"ali"},
+  {id:18, name:"ASRock GENOA2D24TM3-2L+",                 socket:"SP5",        cpuCount:2, tdp:800, ddr:"DDR5", slots:24, channels:12, price:2734, store:"ali"},
+  // DHS
+  {id:19, name:"GIGABYTE H510M S2",                       socket:"LGA 1200",   cpuCount:1, tdp:58,  ddr:"DDR4", slots:2,  channels:2,  price:83,   store:"dhs"},
+  {id:20, name:"MSI A520M PRO-VH",                        socket:"AM4",        cpuCount:1, tdp:50,  ddr:"DDR4", slots:2,  channels:2,  price:90,   store:"dhs"},
+  {id:21, name:"ASRock A520M Phantom Gaming 4",           socket:"AM4",        cpuCount:1, tdp:65,  ddr:"DDR4", slots:4,  channels:2,  price:115,  store:"dhs"},
+  {id:22, name:"ASUS PRIME H510M-E",                      socket:"LGA 1200",   cpuCount:1, tdp:65,  ddr:"DDR4", slots:2,  channels:2,  price:115,  store:"dhs"},
+  {id:23, name:"MSI PRO H610M-E DDR4",                    socket:"LGA 1700",   cpuCount:1, tdp:46,  ddr:"DDR4", slots:2,  channels:2,  price:116,  store:"dhs"},
+  {id:24, name:"GIGABYTE B560M DS3H V2",                  socket:"LGA 1200",   cpuCount:1, tdp:75,  ddr:"DDR4", slots:4,  channels:2,  price:116,  store:"dhs"},
+  {id:25, name:"GIGABYTE B550M DS3H",                     socket:"AM4",        cpuCount:1, tdp:65,  ddr:"DDR4", slots:4,  channels:2,  price:140,  store:"dhs"},
+  {id:26, name:"MSI H510I PRO WIFI",                      socket:"LGA 1200",   cpuCount:1, tdp:75,  ddr:"DDR4", slots:2,  channels:2,  price:149,  store:"dhs"},
+  {id:27, name:"GIGABYTE H610M S2H",                      socket:"LGA 1700",   cpuCount:1, tdp:75,  ddr:"DDR4", slots:2,  channels:2,  price:150,  store:"dhs"},
+  {id:28, name:"GIGABYTE A520M AORUS ELITE",              socket:"AM4",        cpuCount:1, tdp:75,  ddr:"DDR4", slots:4,  channels:2,  price:155,  store:"dhs"},
+  {id:29, name:"MSI B560-A PRO",                          socket:"LGA 1200",   cpuCount:1, tdp:77,  ddr:"DDR4", slots:4,  channels:2,  price:166,  store:"dhs"},
+  {id:30, name:"MSI Z590-A PRO",                          socket:"LGA 1200",   cpuCount:1, tdp:125, ddr:"DDR4", slots:4,  channels:2,  price:166,  store:"dhs"},
+  {id:31, name:"MSI MAG B550M BAZOOKA",                   socket:"AM4",        cpuCount:1, tdp:67,  ddr:"DDR4", slots:4,  channels:2,  price:182,  store:"dhs"},
+  {id:32, name:"ASUS PRIME H610M-A D4",                   socket:"LGA 1700",   cpuCount:1, tdp:95,  ddr:"DDR4", slots:2,  channels:2,  price:183,  store:"dhs"},
+  {id:33, name:"GIGABYTE X570 UD",                        socket:"AM4",        cpuCount:1, tdp:95,  ddr:"DDR4", slots:4,  channels:2,  price:215,  store:"dhs"},
+  {id:34, name:"ASUS ROG STRIX B560-G GAMING WIFI",       socket:"LGA 1200",   cpuCount:1, tdp:79,  ddr:"DDR4", slots:4,  channels:2,  price:215,  store:"dhs"},
+  {id:35, name:"ASRock B550M Steel Legend",               socket:"AM4",        cpuCount:1, tdp:69,  ddr:"DDR4", slots:4,  channels:2,  price:215,  store:"dhs"},
+  {id:36, name:"ASUS PRIME Z590-P",                       socket:"LGA 1200",   cpuCount:1, tdp:150, ddr:"DDR4", slots:4,  channels:2,  price:233,  store:"dhs"},
+  {id:37, name:"GIGABYTE B550 AORUS PRO",                 socket:"AM4",        cpuCount:1, tdp:90,  ddr:"DDR4", slots:4,  channels:2,  price:250,  store:"dhs"},
+  {id:38, name:"ASUS Pro B660M-C-CSM",                    socket:"LGA 1700",   cpuCount:1, tdp:95,  ddr:"DDR5", slots:4,  channels:2,  price:250,  store:"dhs"},
+  {id:39, name:"ASUS PRIME X570-P",                       socket:"AM4",        cpuCount:1, tdp:97,  ddr:"DDR4", slots:4,  channels:2,  price:250,  store:"dhs"},
+  {id:40, name:"ASRock B550 Extreme4",                    socket:"AM4",        cpuCount:1, tdp:100, ddr:"DDR4", slots:4,  channels:2,  price:280,  store:"dhs"},
+  {id:41, name:"MSI MAG B660M MORTAR",                    socket:"LGA 1700",   cpuCount:1, tdp:97,  ddr:"DDR5", slots:4,  channels:2,  price:283,  store:"dhs"},
+  {id:42, name:"ASUS TUF GAMING X570-PLUS",               socket:"AM4",        cpuCount:1, tdp:99,  ddr:"DDR4", slots:4,  channels:2,  price:283,  store:"dhs"},
+  {id:43, name:"GIGABYTE Z590 AORUS ULTRA",               socket:"LGA 1200",   cpuCount:1, tdp:175, ddr:"DDR4", slots:4,  channels:2,  price:300,  store:"dhs"},
+  {id:44, name:"MSI MAG Z690M MORTAR WIFI",               socket:"LGA 1700",   cpuCount:1, tdp:150, ddr:"DDR5", slots:4,  channels:2,  price:300,  store:"dhs"},
+  {id:45, name:"GIGABYTE B550 AORUS MASTER",              socket:"AM4",        cpuCount:1, tdp:75,  ddr:"DDR4", slots:4,  channels:2,  price:315,  store:"dhs"},
+  {id:46, name:"GIGABYTE B660 AORUS MASTER",              socket:"LGA 1700",   cpuCount:1, tdp:99,  ddr:"DDR5", slots:4,  channels:2,  price:316,  store:"dhs"},
+  {id:47, name:"ASRock X570 Steel Legend",                socket:"AM4",        cpuCount:1, tdp:125, ddr:"DDR4", slots:4,  channels:2,  price:316,  store:"dhs"},
+  {id:48, name:"GIGABYTE X299 UD4 Pro",                   socket:"LGA 2066",   cpuCount:1, tdp:150, ddr:"DDR4", slots:8,  channels:4,  price:330,  store:"dhs"},
+  {id:49, name:"ASUS ROG STRIX B550-E GAMING",            socket:"AM4",        cpuCount:1, tdp:115, ddr:"DDR4", slots:4,  channels:2,  price:350,  store:"dhs"},
+  {id:50, name:"ASUS ROG STRIX B660-F GAMING WIFI",       socket:"LGA 1700",   cpuCount:1, tdp:101, ddr:"DDR4", slots:4,  channels:2,  price:350,  store:"dhs"},
+  {id:51, name:"GIGABYTE X570 AORUS ULTRA",               socket:"AM4",        cpuCount:1, tdp:127, ddr:"DDR4", slots:4,  channels:2,  price:350,  store:"dhs"},
+  {id:52, name:"MSI MPG X570S CARBON MAX WIFI",           socket:"AM4",        cpuCount:1, tdp:129, ddr:"DDR4", slots:4,  channels:2,  price:382,  store:"dhs"},
+  {id:53, name:"ASUS PRIME Z690-A",                       socket:"LGA 1700",   cpuCount:1, tdp:175, ddr:"DDR5", slots:4,  channels:2,  price:383,  store:"dhs"},
+  {id:54, name:"ASRock B550 Taichi Razer Edition",        socket:"AM4",        cpuCount:1, tdp:125, ddr:"DDR4", slots:4,  channels:2,  price:385,  store:"dhs"},
+  {id:55, name:"ASUS ROG Crosshair VIII Dark Hero",       socket:"AM4",        cpuCount:1, tdp:150, ddr:"DDR4", slots:4,  channels:2,  price:415,  store:"dhs"},
+  {id:56, name:"GIGABYTE X570 AORUS XTREME",              socket:"AM4",        cpuCount:1, tdp:152, ddr:"DDR4", slots:4,  channels:2,  price:450,  store:"dhs"},
+  {id:57, name:"ASRock Z690 PG Velocita",                 socket:"LGA 1700",   cpuCount:1, tdp:200, ddr:"DDR5", slots:4,  channels:2,  price:465,  store:"dhs"},
+  {id:58, name:"ASUS ROG CROSSHAIR VIII EXTREME PLUS",    socket:"AM4",        cpuCount:1, tdp:154, ddr:"DDR4", slots:4,  channels:2,  price:489,  store:"dhs"},
+  {id:59, name:"GIGABYTE X670 AORUS ELITE AX",            socket:"AM5",        cpuCount:1, tdp:95,  ddr:"DDR5", slots:4,  channels:2,  price:499,  store:"dhs"},
+  {id:60, name:"ASUS PRIME X299-A II",                    socket:"LGA 2066",   cpuCount:1, tdp:170, ddr:"DDR4", slots:8,  channels:4,  price:499,  store:"dhs"},
+  {id:61, name:"ASUS ROG MAXIMUS Z690 FORMULA",           socket:"LGA 1700",   cpuCount:1, tdp:225, ddr:"DDR5", slots:4,  channels:2,  price:549,  store:"dhs"},
+  {id:62, name:"GIGABYTE Z690 AORUS XTREME",              socket:"LGA 1700",   cpuCount:1, tdp:250, ddr:"DDR5", slots:4,  channels:2,  price:635,  store:"dhs"},
+  {id:63, name:"ASRock X299 CREATOR",                     socket:"LGA 2066",   cpuCount:1, tdp:200, ddr:"DDR4", slots:8,  channels:4,  price:665,  store:"dhs"},
+  {id:64, name:"GIGABYTE X670E AORUS XTREME",             socket:"AM5",        cpuCount:1, tdp:125, ddr:"DDR5", slots:4,  channels:2,  price:835,  store:"dhs"},
+  {id:65, name:"MSI MEG X670E ACE",                       socket:"AM5",        cpuCount:1, tdp:150, ddr:"DDR5", slots:4,  channels:2,  price:1160, store:"dhs"},
+  {id:66, name:"ASUS Pro WS WRX80E-SAGE SE WIFI",         socket:"sWRX8",      cpuCount:1, tdp:300, ddr:"DDR4", slots:8,  channels:8,  price:2039, store:"dhs"},
+];
+
+// Populate mobo socket filter
+const moboSockets = [...new Set(mobos.map(m=>m.socket))].sort();
+const moboSocketSel = document.getElementById('moboFilterSocket');
+moboSockets.forEach(s=>{ const o=document.createElement('option'); o.value=s; o.textContent=s; moboSocketSel.appendChild(o); });
+
+let moboCurrentData=[...mobos], moboSortCol=-1, moboSortDir=1, moboStoreFilter='all';
+
+function setMoboStore(s){
+  moboStoreFilter=s;
+  document.getElementById('moboSAll').className='store-btn'+(s==='all'?' active-all':'');
+  document.getElementById('moboSDhs').className='store-btn'+(s==='dhs'?' active-dhs':'');
+  document.getElementById('moboSAli').className='store-btn'+(s==='ali'?' active-ali':'');
+  applyMoboFilters();
+}
+
+function applyMoboFilters(){
+  const socket   = document.getElementById('moboFilterSocket').value;
+  const ddr      = document.getElementById('moboFilterDdr').value;
+  const cpuCount = document.getElementById('moboFilterCpuCount').value;
+  const price    = +document.getElementById('moboFilterPrice').value;
+  const tdp      = +document.getElementById('moboFilterTdp').value;
+  const slots    = +document.getElementById('moboFilterSlots').value;
+  const search   = document.getElementById('moboFilterSearch').value.toLowerCase().trim();
+  moboCurrentData = mobos.filter(m=>{
+    if(moboStoreFilter!=='all' && m.store!==moboStoreFilter) return false;
+    if(socket!=='all' && m.socket!==socket) return false;
+    if(ddr!=='all' && m.ddr!==ddr) return false;
+    if(cpuCount!=='all' && m.cpuCount!==+cpuCount) return false;
+    if(m.price>price) return false;
+    if(m.tdp>tdp) return false;
+    if(m.slots<slots) return false;
+    if(search && !m.name.toLowerCase().includes(search)) return false;
+    return true;
+  });
+  if(moboSortCol>=0) doMoboSort();
+  renderMoboTable();
+}
+
+
+function renderMoboTable(){
+  const tbody = document.getElementById('moboBody');
+  tbody.innerHTML='';
+  if(!moboCurrentData.length){
+    tbody.innerHTML=`<tr><td colspan="10" style="text-align:center;padding:32px;color:var(--muted);font-family:'Space Mono',monospace;font-size:12px;">Нет данных по фильтрам</td></tr>`;
+    return;
+  }
+  const maxSlots = Math.max(...moboCurrentData.map(m=>m.slots));
+  moboCurrentData.forEach((m,idx)=>{
+    const sb = m.store==='dhs'
+      ? `<span class="store-badge store-dhs">DHS</span>`
+      : `<span class="store-badge store-ali">Ali</span>`;
+    const ddrBadge = `<span class="badge" style="background:${ddrColors[m.ddr]};color:${ddrTextColors[m.ddr]};border:1px solid ${ddrBorders[m.ddr]}">${m.ddr}</span>`;
+    const cpuBadge = m.cpuCount>1
+      ? `<span class="badge" style="background:rgba(180,79,255,0.18);color:#b44fff;border:1px solid rgba(180,79,255,0.3)">${m.cpuCount}×CPU</span>`
+      : `<span class="mono" style="color:var(--muted);font-size:11px;">1×CPU</span>`;
+    const slotPct = (m.slots/maxSlots*100).toFixed(1);
+    const tr = document.createElement('tr');
+    tr.innerHTML=`
+      <td class="mono" style="color:var(--muted);font-size:11px;">${idx+1}</td>
+      <td><div class="gpu-name" style="max-width:300px;">${m.name}</div></td>
+      <td>${sb}</td>
+      <td class="mono" style="font-size:11px;color:var(--muted);">${m.socket}</td>
+      <td>${cpuBadge}</td>
+      <td class="mono">${m.tdp}W</td>
+      <td>${ddrBadge}</td>
+      <td><div class="bar-wrap"><span class="mono" style="min-width:28px;color:var(--accent);">${m.slots}</span><div class="bar-bg"><div class="bar-fill bar-cores" style="width:${slotPct}%"></div></div></div></td>
+      <td class="mono" style="color:var(--muted);font-size:12px;">${m.channels}ch</td>
+      <td class="mono" style="color:#fff;font-weight:700;">${m.price}$</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function sortMoboTable(col){
+  if(moboSortCol===col) moboSortDir*=-1; else{moboSortCol=col;moboSortDir=1;}
+  doMoboSort(); renderMoboTable();
+  document.querySelectorAll('#sectionMobo th').forEach(th=>{
+    const c=+th.getAttribute('data-col');
+    const a=th.querySelector('.sa');
+    if(a) a.textContent=c===col?(moboSortDir===1?' ↑':' ↓'):'';
+  });
+}
+
+function doMoboSort(){
+  const cm={0:m=>m.id,1:m=>m.name,2:m=>m.socket,3:m=>m.cpuCount,4:m=>m.tdp,5:m=>m.ddr,6:m=>m.slots,7:m=>m.channels,8:m=>m.price,9:m=>m.store};
+  const fn=cm[moboSortCol]||(m=>m.id);
+  moboCurrentData.sort((a,b)=>{const va=fn(a),vb=fn(b);return va<vb?-1*moboSortDir:va>vb?moboSortDir:0;});
+}
+
+function resetMoboFilters(){
+  document.getElementById('moboFilterSocket').value='all';
+  document.getElementById('moboFilterDdr').value='all';
+  document.getElementById('moboFilterCpuCount').value='all';
+  document.getElementById('moboFilterSearch').value='';
+  document.getElementById('moboFilterPrice').value=2734; document.getElementById('moboPriceVal').textContent='2734$'; updateTrack(document.getElementById('moboFilterPrice'),25,2734);
+  document.getElementById('moboFilterTdp').value=800;   document.getElementById('moboTdpVal').textContent='800W';   updateTrack(document.getElementById('moboFilterTdp'),46,800);
+  document.getElementById('moboFilterSlots').value=2;   document.getElementById('moboSlotsVal').textContent='2';     updateTrack(document.getElementById('moboFilterSlots'),2,32);
+  setMoboStore('all'); moboSortCol=-1; moboSortDir=1;
+  document.querySelectorAll('#sectionMobo th .sa').forEach(el=>el.textContent='');
+}
+
+document.getElementById('moboFilterPrice').addEventListener('input',function(){ document.getElementById('moboPriceVal').textContent=this.value+'$'; updateTrack(this,25,2734); applyMoboFilters(); });
+document.getElementById('moboFilterTdp').addEventListener('input',function(){   document.getElementById('moboTdpVal').textContent=this.value+'W';   updateTrack(this,46,800);  applyMoboFilters(); });
+document.getElementById('moboFilterSlots').addEventListener('input',function(){ document.getElementById('moboSlotsVal').textContent=this.value;     updateTrack(this,2,32);    applyMoboFilters(); });
+document.getElementById('moboFilterSocket').addEventListener('change', applyMoboFilters);
+document.getElementById('moboFilterDdr').addEventListener('change', applyMoboFilters);
+document.getElementById('moboFilterCpuCount').addEventListener('change', applyMoboFilters);
+document.getElementById('moboFilterSearch').addEventListener('input', applyMoboFilters);
+
+updateTrack(document.getElementById('moboFilterPrice'),25,2734);
+updateTrack(document.getElementById('moboFilterTdp'),46,800);
+updateTrack(document.getElementById('moboFilterSlots'),2,32);
+applyMoboFilters();
+
+// ========== PSU SECTION ==========
+const psus = [
+  // AliExpress
+  {id:1,  name:"PERDOON THE ULTIMATE POWER ATX500W",              watt:500,   cert:"Без сертификата",  price:19,   store:"ali"},
+  {id:2,  name:"AeroCool KCAS 1000W",                             watt:1000,  cert:"Без сертификата",  price:36,   store:"ali"},
+  {id:3,  name:"Thermaltake Русское золото — УРАЛ",               watt:650,   cert:"80 PLUS Gold",     price:69,   store:"ali"},
+  {id:4,  name:"Aerocool KCAS 1000W ×2шт.",                      watt:2000,  cert:"80 PLUS Bronze",   price:85,   store:"ali"},
+  {id:5,  name:"中国狗屎 для майнинга 2000W ATX LX2000W",          watt:2000,  cert:"Без сертификата",  price:90,   store:"ali"},
+  {id:6,  name:"Zumax ZU-2200WP10",                               watt:2200,  cert:"80 PLUS Gold",     price:100,  store:"ali"},
+  {id:7,  name:"Zumax ZU-2000W Rev 2.0",                          watt:2000,  cert:"80 PLUS Gold",     price:145,  store:"ali"},
+  {id:8,  name:"Aerocool KCAS 1000W ×3шт.",                      watt:3000,  cert:"80 PLUS Bronze",   price:149,  store:"ali"},
+  {id:9,  name:"Aerocool KCAS 1000W mega ultimate ×12шт.",        watt:12000, cert:"80 PLUS Bronze",   price:606,  store:"ali"},
+  // DHS
+  {id:10, name:"HIPER HP-250SFX",                                 watt:250,   cert:"Без сертификата",  price:14,   store:"dhs"},
+  {id:11, name:"GameMax VP-350",                                  watt:350,   cert:"Без сертификата",  price:25,   store:"dhs"},
+  {id:12, name:"ExeGate 450PPX",                                  watt:450,   cert:"Без сертификата",  price:33,   store:"dhs"},
+  {id:13, name:"HIPER HPB-550RGB",                                watt:550,   cert:"Без сертификата",  price:41,   store:"dhs"},
+  {id:14, name:"AeroCool VX PLUS 650W",                           watt:650,   cert:"Без сертификата",  price:49,   store:"dhs"},
+  {id:15, name:"Chieftec FORCE",                                  watt:350,   cert:"80 PLUS Bronze",   price:58,   store:"dhs"},
+  {id:16, name:"AeroCool VX PLUS 750W",                           watt:750,   cert:"Без сертификата",  price:58,   store:"dhs"},
+  {id:17, name:"ExeGate 850PPX",                                  watt:850,   cert:"Без сертификата",  price:65,   store:"dhs"},
+  {id:18, name:"Cooler Master MWE Bronze V2",                     watt:450,   cert:"80 PLUS Bronze",   price:74,   store:"dhs"},
+  {id:19, name:"ExeGate Gaming Standard 1000PGS",                 watt:1000,  cert:"Без сертификата",  price:74,   store:"dhs"},
+  {id:20, name:"be quiet! SYSTEM POWER 10",                       watt:550,   cert:"80 PLUS Bronze",   price:91,   store:"dhs"},
+  {id:21, name:"Thermaltake Smart BX1 RGB",                       watt:650,   cert:"80 PLUS Bronze",   price:108,  store:"dhs"},
+  {id:22, name:"Silverstone ST45SF-G",                            watt:450,   cert:"80 PLUS Gold",     price:114,  store:"dhs"},
+  {id:23, name:"A-Data XPG PYLON BRONZE",                         watt:750,   cert:"80 PLUS Bronze",   price:124,  store:"dhs"},
+  {id:24, name:"Fractal Design Ion Gold",                         watt:550,   cert:"80 PLUS Gold",     price:139,  store:"dhs"},
+  {id:25, name:"EVGA 850 B5",                                     watt:850,   cert:"80 PLUS Bronze",   price:141,  store:"dhs"},
+  {id:26, name:"Seasonic Focus Plus 550W",                        watt:550,   cert:"80 PLUS Platinum", price:148,  store:"dhs"},
+  {id:27, name:"Chieftec Proton",                                 watt:1000,  cert:"80 PLUS Bronze",   price:158,  store:"dhs"},
+  {id:28, name:"Thermaltake SFX",                                 watt:650,   cert:"80 PLUS Gold",     price:164,  store:"dhs"},
+  {id:29, name:"be quiet! STRAIGHT POWER 11",                     watt:650,   cert:"80 PLUS Platinum", price:180,  store:"dhs"},
+  {id:30, name:"Corsair RM750x",                                  watt:750,   cert:"80 PLUS Gold",     price:189,  store:"dhs"},
+  {id:31, name:"FSP DAGGER PRO",                                  watt:850,   cert:"80 PLUS Gold",     price:214,  store:"dhs"},
+  {id:32, name:"Corsair HX750",                                   watt:750,   cert:"80 PLUS Platinum", price:215,  store:"dhs"},
+  {id:33, name:"Thermaltake Toughpower iRGB PLUS",                watt:1000,  cert:"80 PLUS Gold",     price:239,  store:"dhs"},
+  {id:34, name:"Thermaltake Toughpower Grand RGB",                watt:850,   cert:"80 PLUS Platinum", price:248,  store:"dhs"},
+  {id:35, name:"Cooler Master MWE GOLD V2 Full Modular",          watt:1250,  cert:"80 PLUS Gold",     price:265,  store:"dhs"},
+  {id:36, name:"Cooler Master V1000",                             watt:1000,  cert:"80 PLUS Platinum", price:281,  store:"dhs"},
+  {id:37, name:"XPG CYBERCORE",                                   watt:1300,  cert:"80 PLUS Platinum", price:314,  store:"dhs"},
+  {id:38, name:"Thermaltake Русское золото — ВОЛГА 1000W ×2шт.",  watt:2000,  cert:"80 PLUS Gold",     price:320,  store:"dhs"},
+  {id:39, name:"Seasonic PRIME TX-750",                           watt:750,   cert:"80 PLUS Titanium", price:333,  store:"dhs"},
+  {id:40, name:"Corsair RM750x ×2шт.",                            watt:1500,  cert:"80 PLUS Gold",     price:380,  store:"dhs"},
+  {id:41, name:"Thermaltake Toughpower DPS G RGB",                watt:850,   cert:"80 PLUS Titanium", price:500,  store:"dhs"},
+  {id:42, name:"Cooler Master MWE GOLD V2 Full Modular ×2шт.",    watt:2500,  cert:"80 PLUS Gold",     price:530,  store:"dhs"},
+  {id:43, name:"Cooler Master V1000 ×2шт.",                       watt:2000,  cert:"80 PLUS Platinum", price:562,  store:"dhs"},
+  {id:44, name:"Seasonic PRIME TX-1000",                          watt:1000,  cert:"80 PLUS Titanium", price:665,  store:"dhs"},
+  {id:45, name:"Thermaltake Русское золото — БАЙКАЛ 1500W ×2шт.", watt:3000,  cert:"80 PLUS Bronze",   price:666,  store:"dhs"},
+  {id:46, name:"Super Flower Leadex Titanium 1600W",              watt:1600,  cert:"80 PLUS Titanium", price:915,  store:"dhs"},
+  {id:47, name:"XPG CYBERCORE 1300W ×3шт.",                       watt:3900,  cert:"80 PLUS Platinum", price:945,  store:"dhs"},
+  {id:48, name:"Cooler Master V1000 ×4шт.",                       watt:4000,  cert:"80 PLUS Platinum", price:1126, store:"dhs"},
+  {id:49, name:"Super Flower Leadex Titanium ×2шт.",              watt:3200,  cert:"80 PLUS Titanium", price:1835, store:"dhs"},
+  {id:50, name:"Super Flower Leadex Titanium ×4шт.",              watt:6400,  cert:"80 PLUS Titanium", price:3659, store:"dhs"},
+];
+
+const certOrder = {"Без сертификата":0,"80 PLUS Bronze":1,"80 PLUS Gold":2,"80 PLUS Platinum":3,"80 PLUS Titanium":4};
+const certColors = {
+  "Без сертификата": {bg:"rgba(107,122,153,0.15)", text:"var(--muted)",  border:"rgba(107,122,153,0.3)"},
+  "80 PLUS Bronze":  {bg:"rgba(205,127,50,0.18)",  text:"#cd7f32",      border:"rgba(205,127,50,0.4)"},
+  "80 PLUS Gold":    {bg:"rgba(255,215,0,0.15)",   text:"var(--gold)",  border:"rgba(255,215,0,0.35)"},
+  "80 PLUS Platinum":{bg:"rgba(180,200,255,0.15)", text:"#aac8ff",      border:"rgba(180,200,255,0.3)"},
+  "80 PLUS Titanium":{bg:"rgba(0,255,136,0.15)",   text:"var(--green)", border:"rgba(0,255,136,0.35)"},
+};
+const maxPsuWatt = Math.max(...psus.map(p=>p.watt));
+
+let psuCurrentData=[...psus], psuSortCol=-1, psuSortDir=1, psuStoreFilter='all';
+
+function setPsuStore(s){
+  psuStoreFilter=s;
+  document.getElementById('psuSAll').className='store-btn'+(s==='all'?' active-all':'');
+  document.getElementById('psuSDhs').className='store-btn'+(s==='dhs'?' active-dhs':'');
+  document.getElementById('psuSAli').className='store-btn'+(s==='ali'?' active-ali':'');
+  applyPsuFilters();
+}
+
+function applyPsuFilters(){
+  const cert   = document.getElementById('psuFilterCert').value;
+  const watt   = +document.getElementById('psuFilterWatt').value;
+  const price  = +document.getElementById('psuFilterPrice').value;
+  const search = document.getElementById('psuFilterSearch').value.toLowerCase().trim();
+  psuCurrentData = psus.filter(p=>{
+    if(psuStoreFilter!=='all' && p.store!==psuStoreFilter) return false;
+    if(cert!=='all' && p.cert!==cert) return false;
+    if(p.watt<watt) return false;
+    if(p.price>price) return false;
+    if(search && !p.name.toLowerCase().includes(search)) return false;
+    return true;
+  });
+  if(psuSortCol>=0) doPsuSort();
+  renderPsuTable();
+}
+
+function renderPsuTable(){
+  const tbody = document.getElementById('psuBody');
+  tbody.innerHTML='';
+  if(!psuCurrentData.length){
+    tbody.innerHTML=`<tr><td colspan="6" style="text-align:center;padding:32px;color:var(--muted);font-family:'Space Mono',monospace;font-size:12px;">Нет данных по фильтрам</td></tr>`;
+    return;
+  }
+  psuCurrentData.forEach((p,idx)=>{
+    const sb = p.store==='dhs'
+      ? `<span class="store-badge store-dhs">DHS</span>`
+      : `<span class="store-badge store-ali">Ali</span>`;
+    const cc = certColors[p.cert];
+    const certBadge = `<span class="badge" style="background:${cc.bg};color:${cc.text};border:1px solid ${cc.border}">${p.cert}</span>`;
+    const wattPct = (p.watt/maxPsuWatt*100).toFixed(1);
+    const tr = document.createElement('tr');
+    tr.innerHTML=`
+      <td class="mono" style="color:var(--muted);font-size:11px;">${idx+1}</td>
+      <td><div class="gpu-name" style="max-width:320px;">${p.name}</div></td>
+      <td>${sb}</td>
+      <td><div class="bar-wrap"><span class="mono" style="min-width:64px;color:var(--accent);">${p.watt} Вт</span><div class="bar-bg"><div class="bar-fill bar-mh" style="width:${wattPct}%"></div></div></div></td>
+      <td>${certBadge}</td>
+      <td class="mono" style="color:#fff;font-weight:700;">${p.price}$</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function sortPsuTable(col){
+  if(psuSortCol===col) psuSortDir*=-1; else{psuSortCol=col;psuSortDir=1;}
+  doPsuSort(); renderPsuTable();
+  document.querySelectorAll('#sectionPsu th').forEach(th=>{
+    const c=+th.getAttribute('data-col');
+    const a=th.querySelector('.sa');
+    if(a) a.textContent=c===col?(psuSortDir===1?' ↑':' ↓'):'';
+  });
+}
+
+function doPsuSort(){
+  const cm={0:p=>p.id,1:p=>p.name,2:p=>p.watt,3:p=>certOrder[p.cert],4:p=>p.price,5:p=>p.store};
+  const fn=cm[psuSortCol]||(p=>p.id);
+  psuCurrentData.sort((a,b)=>{const va=fn(a),vb=fn(b);return va<vb?-1*psuSortDir:va>vb?psuSortDir:0;});
+}
+
+function resetPsuFilters(){
+  document.getElementById('psuFilterCert').value='all';
+  document.getElementById('psuFilterSearch').value='';
+  document.getElementById('psuFilterWatt').value=250;   document.getElementById('psuWattVal').textContent='250 Вт'; updateTrack(document.getElementById('psuFilterWatt'),250,12000);
+  document.getElementById('psuFilterPrice').value=3659; document.getElementById('psuPriceVal').textContent='3659$'; updateTrack(document.getElementById('psuFilterPrice'),14,3659);
+  setPsuStore('all'); psuSortCol=-1; psuSortDir=1;
+  document.querySelectorAll('#sectionPsu th .sa').forEach(el=>el.textContent='');
+}
+
+document.getElementById('psuFilterWatt').addEventListener('input',function(){  document.getElementById('psuWattVal').textContent=this.value+' Вт'; updateTrack(this,250,12000); applyPsuFilters(); });
+document.getElementById('psuFilterPrice').addEventListener('input',function(){ document.getElementById('psuPriceVal').textContent=this.value+'$'; updateTrack(this,14,3659);   applyPsuFilters(); });
+document.getElementById('psuFilterCert').addEventListener('change', applyPsuFilters);
+document.getElementById('psuFilterSearch').addEventListener('input', applyPsuFilters);
+
+updateTrack(document.getElementById('psuFilterWatt'),250,12000);
+updateTrack(document.getElementById('psuFilterPrice'),14,3659);
+applyPsuFilters();
+
+// ========== FRAME SECTION ==========
+const frames = [
+  {id:1, name:"Гертруда ZK-4",              gpus:4,  psus:1, mat:"Цинк",                   meltTemp:220, price:25},
+  {id:2, name:"Гертруда Д-4 Dual",          gpus:4,  psus:2, mat:"Дуб",                    meltTemp:88,  price:35},
+  {id:3, name:"Гертруда А-6 Premium Dual",  gpus:6,  psus:2, mat:"Анодированный алюминий", meltTemp:660, price:45},
+  {id:4, name:"Гертруда A-6 White Dual",    gpus:6,  psus:2, mat:"Алюминий",               meltTemp:660, price:60},
+  {id:5, name:"Гертруда А-8 Premium Dual",  gpus:8,  psus:2, mat:"Анодированный алюминий", meltTemp:660, price:90},
+  {id:6, name:"Гертруда A-12 dual",         gpus:12, psus:2, mat:"Алюминий",               meltTemp:660, price:160},
+  {id:7, name:"Гертруда ZK-16 Triple",      gpus:16, psus:3, mat:"Цинк",                   meltTemp:220, price:179},
+  {id:8, name:"Гертруда A-24 Premium Triple",gpus:24,psus:3, mat:"Легированная сталь",      meltTemp:660, price:239},
+];
+
+const maxFrameGpus = Math.max(...frames.map(f=>f.gpus));
+
+// Populate material filter
+const frameMats = [...new Set(frames.map(f=>f.mat))];
+const frameMatSel = document.getElementById('frameFilterMat');
+frameMats.forEach(m=>{ const o=document.createElement('option'); o.value=m; o.textContent=m; frameMatSel.appendChild(o); });
+
+const matColors = {
+  "Цинк":                   {bg:'rgba(107,122,153,0.15)', text:'#a0b0cc',       border:'rgba(107,122,153,0.3)'},
+  "Дуб":                    {bg:'rgba(139,90,43,0.18)',   text:'#c8a06a',       border:'rgba(139,90,43,0.35)'},
+  "Алюминий":               {bg:'rgba(0,229,255,0.12)',   text:'var(--accent)', border:'rgba(0,229,255,0.3)'},
+  "Анодированный алюминий": {bg:'rgba(0,255,136,0.12)',   text:'var(--green)',  border:'rgba(0,255,136,0.3)'},
+  "Легированная сталь":     {bg:'rgba(255,215,0,0.15)',   text:'var(--gold)',   border:'rgba(255,215,0,0.35)'},
+};
+
+let frameCurrentData=[...frames], frameSortCol=-1, frameSortDir=1;
+
+function applyFrameFilters(){
+  const minGpu = +document.getElementById('frameFilterGpu').value;
+  const psu    = document.getElementById('frameFilterPsu').value;
+  const mat    = document.getElementById('frameFilterMat').value;
+  const price  = +document.getElementById('frameFilterPrice').value;
+  const search = document.getElementById('frameFilterSearch').value.toLowerCase().trim();
+  frameCurrentData = frames.filter(f=>{
+    if(f.gpus < minGpu) return false;
+    if(psu!=='all' && f.psus!==+psu) return false;
+    if(mat!=='all' && f.mat!==mat) return false;
+    if(f.price>price) return false;
+    if(search && !f.name.toLowerCase().includes(search)) return false;
+    return true;
+  });
+  if(frameSortCol>=0) doFrameSort();
+  renderFrameTable();
+}
+
+function renderFrameTable(){
+  const tbody = document.getElementById('frameBody');
+  tbody.innerHTML='';
+  if(!frameCurrentData.length){
+    tbody.innerHTML=`<tr><td colspan="7" style="text-align:center;padding:32px;color:var(--muted);font-family:'Space Mono',monospace;font-size:12px;">Нет данных по фильтрам</td></tr>`;
+    return;
+  }
+  frameCurrentData.forEach((f,idx)=>{
+    const gpuPct = (f.gpus/maxFrameGpus*100).toFixed(1);
+    const mc = matColors[f.mat] || {bg:'rgba(107,122,153,0.15)',text:'var(--muted)',border:'rgba(107,122,153,0.3)'};
+    const matBadge = `<span class="badge" style="background:${mc.bg};color:${mc.text};border:1px solid ${mc.border}">${f.mat}</span>`;
+    const psuBadge = `<span class="badge" style="background:rgba(180,79,255,0.18);color:#b44fff;border:1px solid rgba(180,79,255,0.3)">${f.psus}×БП</span>`;
+    const tempColor = f.meltTemp<=100 ? 'var(--red)' : f.meltTemp<=300 ? 'var(--gold)' : 'var(--green)';
+    const tr = document.createElement('tr');
+    tr.innerHTML=`
+      <td class="mono" style="color:var(--muted);font-size:11px;">${idx+1}</td>
+      <td><div class="gpu-name" style="max-width:280px;">${f.name}</div></td>
+      <td><div class="bar-wrap"><span class="mono" style="min-width:32px;color:var(--accent);">${f.gpus}</span><div class="bar-bg"><div class="bar-fill bar-cores" style="width:${gpuPct}%"></div></div></div></td>
+      <td>${psuBadge}</td>
+      <td>${matBadge}</td>
+      <td class="mono" style="color:${tempColor};font-weight:700;">${f.meltTemp}°C</td>
+      <td class="mono" style="color:#fff;font-weight:700;">${f.price}$</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function sortFrameTable(col){
+  if(frameSortCol===col) frameSortDir*=-1; else{frameSortCol=col;frameSortDir=1;}
+  doFrameSort(); renderFrameTable();
+  document.querySelectorAll('#sectionFrame th').forEach(th=>{
+    const c=+th.getAttribute('data-col');
+    const a=th.querySelector('.sa');
+    if(a) a.textContent=c===col?(frameSortDir===1?' ↑':' ↓'):'';
+  });
+}
+
+function doFrameSort(){
+  const cm={0:f=>f.id,1:f=>f.name,2:f=>f.gpus,3:f=>f.psus,4:f=>f.mat,5:f=>f.meltTemp,6:f=>f.price};
+  const fn=cm[frameSortCol]||(f=>f.id);
+  frameCurrentData.sort((a,b)=>{const va=fn(a),vb=fn(b);return va<vb?-1*frameSortDir:va>vb?frameSortDir:0;});
+}
+
+function resetFrameFilters(){
+  document.getElementById('frameFilterPsu').value='all';
+  document.getElementById('frameFilterMat').value='all';
+  document.getElementById('frameFilterSearch').value='';
+  document.getElementById('frameFilterGpu').value=4;   document.getElementById('frameGpuVal').textContent='4';    updateTrack(document.getElementById('frameFilterGpu'),4,24);
+  document.getElementById('frameFilterPrice').value=239; document.getElementById('framePriceVal').textContent='239$'; updateTrack(document.getElementById('frameFilterPrice'),25,239);
+  frameSortCol=-1; frameSortDir=1;
+  document.querySelectorAll('#sectionFrame th .sa').forEach(el=>el.textContent='');
+  applyFrameFilters();
+}
+
+document.getElementById('frameFilterGpu').addEventListener('input',function(){   document.getElementById('frameGpuVal').textContent=this.value;     updateTrack(this,4,24);   applyFrameFilters(); });
+document.getElementById('frameFilterPrice').addEventListener('input',function(){ document.getElementById('framePriceVal').textContent=this.value+'$'; updateTrack(this,25,239); applyFrameFilters(); });
+document.getElementById('frameFilterPsu').addEventListener('change', applyFrameFilters);
+document.getElementById('frameFilterMat').addEventListener('change', applyFrameFilters);
+document.getElementById('frameFilterSearch').addEventListener('input', applyFrameFilters);
+
+updateTrack(document.getElementById('frameFilterGpu'),4,24);
+updateTrack(document.getElementById('frameFilterPrice'),25,239);
+applyFrameFilters();
+
 </script>
 </body>
 </html>
