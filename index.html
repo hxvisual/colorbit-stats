@@ -189,8 +189,8 @@
   <div class="filter-group">
     <label>Макс. цена ($)</label>
     <div class="filter-row">
-      <input type="range" id="filterPrice" min="50" max="3999" value="3999" step="10">
-      <span class="range-val" id="priceVal">3999$</span>
+      <input type="range" id="filterPrice" min="50" max="4000" value="4000" step="10">
+      <span class="range-val" id="priceVal">4000$</span>
     </div>
   </div>
   <div class="filter-group">
@@ -427,7 +427,7 @@ function doSort(){
 
 function resetFilters(){
   document.getElementById('filterBrand').value='all';
-  document.getElementById('filterPrice').value=3999; document.getElementById('priceVal').textContent='3999$'; updateTrack(document.getElementById('filterPrice'),50,3999);
+  document.getElementById('filterPrice').value=4000; document.getElementById('priceVal').textContent='4000$'; updateTrack(document.getElementById('filterPrice'),50,4000);
   document.getElementById('filterTdp').value=575;   document.getElementById('tdpVal').textContent='575W';   updateTrack(document.getElementById('filterTdp'),50,575);
   document.getElementById('filterHash').value=0;    document.getElementById('hashVal').textContent='0';     updateTrack(document.getElementById('filterHash'),0,236);
   document.getElementById('filterSearch').value='';
@@ -437,7 +437,7 @@ function resetFilters(){
 
 document.getElementById('filterPrice').addEventListener('input',function(){
   document.getElementById('priceVal').textContent=this.value+'$';
-  updateTrack(this, 50, 3999);
+  updateTrack(this, 50, 4000);
   applyFilters();
 });
 document.getElementById('filterTdp').addEventListener('input',function(){
@@ -457,7 +457,7 @@ function updateTrack(el, min, max){
 }
 
 // Init tracks
-updateTrack(document.getElementById('filterPrice'), 50, 3999);
+updateTrack(document.getElementById('filterPrice'), 50, 4000);
 updateTrack(document.getElementById('filterTdp'), 50, 575);
 updateTrack(document.getElementById('filterHash'), 0, 236);
 document.getElementById('filterBrand').addEventListener('change',applyFilters);
